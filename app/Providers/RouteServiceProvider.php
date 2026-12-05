@@ -47,6 +47,16 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // Polling printer otomatis: kuota per akun + per lokasi, jadi beberapa printer
+        // di lokasi berbeda yang memakai akun yang sama tidak saling menghabiskan kuota.
+        // 120/menit = cukup untuk polling tiap 1 detik per lokasi.
+        RateLimiter::for('printer', function (Request $request) {
+            $who = $request->user()?->id ?: $request->ip();
+            $location = Str::lower(trim((string) $request->query('location', '')));
+
+            return Limit::perMinute(120)->by('printer|' . $who . '|' . $location);
+        });
+
         // Batasi percobaan login (web & API) untuk mencegah brute force.
         RateLimiter::for('login', function (Request $request) {
             $username = Str::lower((string) $request->input('username'));

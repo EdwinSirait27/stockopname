@@ -8,6 +8,7 @@ use App\Models\Location;
 use App\Models\Posopnameitem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Mtokosoglo;
@@ -36,114 +37,151 @@ class dashboardController extends Controller
     //         'data' => $locations
     //     ]);
     // }
+    /**
+     * Daftar lokasi yang punya opname, untuk dipilih di program printer.
+     * Satu query join + distinct di mysql_second (tidak memuat semua opname ke memori).
+     */
     public function listPrintLocations()
-{
-    $locations = Posopname::with('location')
-        ->get()
-        ->map(function ($job) {
-            return [
-                'location' => $job->location->name,
-                'note'     => $job->note,
-            ];
-        })
-        ->values();
-
-    return response()->json([
-        'status' => 'OK',
-        'data' => $locations
-    ]);
-}
-
-     public function checkPrint(Request $request)
     {
-        // Ambil nama lokasi dari query string
-        $locationName = $request->location;
+        $locations = DB::connection('mysql_second')
+            ->table('pos_opname as o')
+            ->join('pos_location as l', 'l.location_id', '=', 'o.location_id')
+            ->select('l.name as location', 'o.note')
+            ->distinct()
+            ->orderBy('l.name')
+            ->get()
+            ->map(fn ($row) => [
+                'location' => $row->location,
+                'note'     => $row->note,
+            ])
+            ->values();
 
-        if (!$locationName) {
+        return response()->json(['status' => 'OK', 'data' => $locations]);
+    }
+
+    /**
+     * Ambil SATU job cetak (rak berstatus REQ PRINT) untuk satu lokasi.
+     *
+     * Aman dipanggil bersamaan dari banyak printer/lokasi:
+     * - job diklaim dengan UPDATE bersyarat (status masih REQ PRINT), jadi satu rak
+     *   hanya bisa diambil oleh satu request walau dua printer polling di detik yang sama;
+     * - job tertua dicetak lebih dulu;
+     * - kalau render gagal, status dikembalikan ke REQ PRINT supaya job tidak hilang.
+     */
+    public function checkPrint(Request $request)
+    {
+        $locationName = trim((string) $request->query('location', ''));
+
+        if ($locationName === '') {
             return response()->json([
                 'status' => 'ERROR',
-                'message' => 'location wajib diisi (?location=NamaLokasi)'
+                'message' => 'location wajib diisi (?location=NamaLokasi)',
             ], 400);
         }
 
-        // Cari job berdasarkan lokasi + status
-        $job = Posopnamesublocation::with(
-            'opname',
-            'sublocation.location',
-            'users',
-            'sublocation',
-            'opname.ambildarisublocation'
-        )
-            ->where('status', 'REQ PRINT')
-            ->whereHas('sublocation.location', function ($q) use ($locationName) {
-                $q->where('name', $locationName);
-            })
-            ->first();
+        $job = null;
+        // Beberapa percobaan: kalau kandidat keburu diambil printer lain, coba job berikutnya
+        for ($attempt = 0; $attempt < 3 && !$job; $attempt++) {
+            $candidateId = Posopnamesublocation::where('status', 'REQ PRINT')
+                ->whereHas('sublocation.location', function ($q) use ($locationName) {
+                    $q->where('name', $locationName);
+                })
+                ->orderBy('date')
+                ->orderBy('opname_sub_location_id')
+                ->value('opname_sub_location_id');
+
+            if (!$candidateId) {
+                break;
+            }
+
+            // Klaim atomik: hanya satu request yang mendapat 1 baris terubah
+            $claimed = Posopnamesublocation::where('opname_sub_location_id', $candidateId)
+                ->where('status', 'REQ PRINT')
+                ->update(['status' => 'PRINTED']);
+
+            if ($claimed === 1) {
+                $job = Posopnamesublocation::with(
+                    'opname',
+                    'sublocation.location',
+                    'users',
+                    'sublocation',
+                    'opname.ambildarisublocation'
+                )->find($candidateId);
+            }
+        }
 
         if (!$job) {
             return response()->json([
                 'status' => 'NO JOB',
-                'message' => 'Tidak ada job untuk lokasi: ' . $locationName
+                'message' => 'Tidak ada job untuk lokasi: ' . $locationName,
             ]);
         }
 
-        // Ambil data opname
-        $posopname = Posopname::with('ambildarisublocation', 'location')
-            ->where('opname_id', $job->opname_id)
-            ->first();
+        try {
+            $posopname = Posopname::with('ambildarisublocation', 'location')
+                ->where('opname_id', $job->opname_id)
+                ->first();
 
-        // Ambil items
-        $posopnameitems = Posopnameitem::select([
-            'opname_item_id',
-            'opname_id',
-            'item_master_id',
-            'qty_system',
-            'qty_real',
-            'note',
-            'type',
-            'company_id',
-            'sub_location_id',
-            'opname_sub_location_id'
-        ])
-            ->with(
-                'sublocation',
-                'opname',
-                'posopnamesublocation',
-                'opname.location',
-                'item',
-                'item.posunit'
-            )
-            ->where('opname_sub_location_id', $job->opname_sub_location_id)
-            ->get();
+            $posopnameitems = Posopnameitem::select([
+                'opname_item_id',
+                'opname_id',
+                'item_master_id',
+                'qty_system',
+                'qty_real',
+                'note',
+                'type',
+                'company_id',
+                'sub_location_id',
+                'opname_sub_location_id',
+            ])
+                ->with('sublocation', 'opname', 'posopnamesublocation', 'opname.location', 'item', 'item.posunit')
+                ->where('opname_sub_location_id', $job->opname_sub_location_id)
+                ->get();
 
-        // Hitung total real
-        $totalQtyReal = $posopnameitems->reduce(function ($carry, $item) {
-            return bcadd($carry, $item->qty_real, 3);
-        }, '0');
+            $totalQtyReal = $posopnameitems->reduce(function ($carry, $item) {
+                return bcadd($carry, $item->qty_real, 3);
+            }, '0');
 
+            $codeCounts = $posopnameitems
+                ->groupBy(fn ($item) => $item->item->code ?? '-')
+                ->map(fn ($g) => $g->count());
 
-        // Count item by code
-        $codeCounts = $posopnameitems
-            ->groupBy(fn($item) => $item->item->code ?? '-')
-            ->map(fn($g) => $g->count());
+            $html = view('pages.printitem', [
+                'posopnamesublocation' => collect([$job]),
+                'form_number' => $job->form_number,
+                'posopname' => $posopname,
+                'posopnameitems' => $posopnameitems,
+                'totalQtyReal' => $totalQtyReal,
+                'codeCounts' => $codeCounts,
+            ])->render();
+        } catch (\Throwable $e) {
+            // Kembalikan job supaya bisa diambil lagi di polling berikutnya
+            Posopnamesublocation::where('opname_sub_location_id', $job->opname_sub_location_id)
+                ->where('status', 'PRINTED')
+                ->update(['status' => 'REQ PRINT']);
+            Log::error('checkPrint gagal render, job dikembalikan ke REQ PRINT', [
+                'opname_sub_location_id' => $job->opname_sub_location_id,
+                'location' => $locationName,
+                'error' => $e->getMessage(),
+            ]);
 
-        // Render HTML
-        $html = view('pages.printitem', [
-            'posopnamesublocation' => collect([$job]),
+            return response()->json([
+                'status' => 'ERROR',
+                'message' => 'Gagal menyiapkan lembar cetak. Job dikembalikan ke antrean.',
+            ], 500);
+        }
+
+        Log::info('checkPrint: job diambil printer', [
+            'opname_sub_location_id' => $job->opname_sub_location_id,
             'form_number' => $job->form_number,
-            'posopname' => $posopname,
-            'posopnameitems' => $posopnameitems,
-            'totalQtyReal' => $totalQtyReal,
-            'codeCounts' => $codeCounts
-        ])->render();
-
-        // Update status
-        $job->update(['status' => 'PRINTED']);
+            'location' => $locationName,
+            'user_id' => optional($request->user())->id,
+        ]);
 
         return response()->json([
             'status' => 'OK',
             'form_number' => $job->form_number,
-            'html' => $html
+            'html' => $html,
         ]);
     }
 
@@ -378,9 +416,10 @@ class dashboardController extends Controller
             ->where('opname_sub_location_id', $opname_sub_location_id)
             ->firstOrFail();
 
-        if ($posopnamesublocation->status === 'REQ PRINT') {
-            $posopnamesublocation->update(['status' => 'PRINTED']);
-        }
+        // Update bersyarat supaya tidak bentrok dengan printer otomatis (checkPrint)
+        Posopnamesublocation::where('opname_sub_location_id', $opname_sub_location_id)
+            ->where('status', 'REQ PRINT')
+            ->update(['status' => 'PRINTED']);
 
         $posopname = Posopname::with('ambildarisublocation', 'location')
             ->where('opname_id', $posopnamesublocation->opname_id)

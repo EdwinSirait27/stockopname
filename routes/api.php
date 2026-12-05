@@ -27,7 +27,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('profile', [AuthController::class, 'profile']);
         Route::post('logout', [AuthController::class, 'logout']);
         Route::apiResource('index', PosopnameController::class);
-        Route::get('/check-print', [dashboardController::class, 'checkPrint']);
+        // Polling printer: limiter sendiri per akun + lokasi (lihat RouteServiceProvider 'printer')
+        Route::get('/check-print', [dashboardController::class, 'checkPrint'])
+            ->withoutMiddleware('throttle:api')
+            ->middleware('throttle:printer');
         Route::get('/location', [dashboardController::class, 'listPrintLocations']);
     });
 });
