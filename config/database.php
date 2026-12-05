@@ -73,7 +73,7 @@ return [
     //     ],
     // ],
       'mysql_second' => [
-            'driver' => env('DB_OXY_CONNECTION'),
+            'driver' => env('DB_OXY_CONNECTION', 'mysql'),
             'host' => env('DB_OXY_HOST'),
             'port' => env('DB_OXY_PORT', 3310),
             'database' => env('DB_OXY_DATABASE'),
@@ -82,6 +82,10 @@ return [
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
+            'options' => extension_loaded('pdo_mysql') ? [
+                // gagal cepat (5 detik) jika server DB kedua tidak bisa dijangkau
+                PDO::ATTR_TIMEOUT => (int) env('DB_OXY_TIMEOUT', 5),
+            ] : [],
         ],
         // 'mysql3' => [
         //     'driver' => 'mysql',
