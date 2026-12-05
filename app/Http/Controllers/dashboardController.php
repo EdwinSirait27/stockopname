@@ -153,6 +153,7 @@ class dashboardController extends Controller
                 'posopnameitems' => $posopnameitems,
                 'totalQtyReal' => $totalQtyReal,
                 'codeCounts' => $codeCounts,
+                'forPrinter' => true, // tanpa toolbar layar
             ])->render();
         } catch (\Throwable $e) {
             // Kembalikan job supaya bisa diambil lagi di polling berikutnya

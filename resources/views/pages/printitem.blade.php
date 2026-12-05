@@ -242,15 +242,24 @@
             background-color: var(--print-mark);
             font-weight: bold;
         }
+        /* Toolbar hanya untuk layar: jangan pernah ikut tercetak */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body>
 
+    {{-- Toolbar layar; tidak dikirim ke printer otomatis (checkPrint mengirim forPrinter = true) --}}
+    @if (empty($forPrinter))
     <div class="no-print">
         <button type="button" class="so-print-btn" onclick="window.print()">Cetak lembar ini</button>
         <a href="{{ route('pages.showdashboard', ['opname_id' => $posopname->opname_id]) }}" class="so-print-btn so-print-btn--ghost">Kembali ke rak opname</a>
         <p>Pakai kertas A4. Baris judul tabel ikut tercetak di setiap halaman.</p>
     </div>
+    @endif
 
     <table>
         <thead>
