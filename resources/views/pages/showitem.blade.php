@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Show Item')
+@section('title', 'Item rak')
 @push('style')
     <style>
         .text-center {
@@ -13,12 +13,14 @@
             <div class="section-header">
 
                 @if ($posopname->isNotEmpty())
-                    <h1>Pos Opname : {{ $posopname->first()->ambildarisublocation->location->name ?? 'Tidak diketahui' }}
+                    <h1>Item yang sudah dihitung
+                        <small>Lokasi {{ $posopname->first()->ambildarisublocation->location->name ?? 'tidak diketahui' }}. Daftar ini berisi barang yang sudah di-scan penginput beserta jumlah fisiknya.</small>
                     </h1>
                 @endif
 
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Stock Opname</a></div>
+                    <div class="breadcrumb-item"><a href="{{ route('dashboard') }}">Daftar opname</a></div>
+                    <div class="breadcrumb-item">Item rak</div>
                 </div>
             </div>
             <div class="section-body">
@@ -30,9 +32,8 @@
                                 {{-- @if ($posopname->isNotEmpty())
 
                                     @endif --}}
-                                <h4>Pos Sub Opname :
-                                    {{ $posopname->first()->ambildarisublocation->name ?? 'Tidak diketahui' }}</h4>
-                                <h4>Detail Item - Form Number: {{ $form_number  }}</h4>
+                                <h4><span class="fas fa-box" aria-hidden="true"></span> Rak {{ $form_number }}</h4>
+                                <p class="so-card-sub">Sub-lokasi {{ $posopname->first()->ambildarisublocation->name ?? 'tidak diketahui' }}</p>
 
 
 
@@ -41,11 +42,11 @@
                                 <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                     role="alert">
                                     <div>{{ session('success') }}</div>
-                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                        data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                 </div>
                             @endif
                             <div class="card-body">
+                                <p class="so-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Geser tabel ke samping untuk melihat semua kolom.</p>
                                 <div class="table-responsive">
                                     <table class="table-sm table" id="users-table">
                                         <thead>
@@ -53,23 +54,21 @@
                                                 {{-- <th scope="col">Opname Item ID</th> --}}
                                                 <th scope="col">SKU</th>
                                                 <th scope="col" class="text-center">Barcode</th>
-                                                <th scope="col" class="text-center">Name </th>
-                                                <th scope="col" class="text-center">Uom</th>
-                                                <th scope="col" class="text-center">Quantity</th>
+                                                <th scope="col" class="text-center">Nama barang</th>
+                                                <th scope="col" class="text-center">Satuan</th>
+                                                <th scope="col" class="text-center">Jumlah fisik</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                     </table>
                                 </div>
-                                <div class="action-buttons d-flex align-items-center gap-2">
-                                    <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+                                <div class="action-buttons so-actions">
+                                    <a href="javascript:history.back()" class="btn btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke daftar rak</a>
+                                    <a href="{{ route('opname.showitem.export', $opname_sub_location_id) }}" class="btn btn-primary" title="Unduh semua item di rak ini sebagai file Excel (.xlsx)"><i class="fas fa-file-excel" aria-hidden="true"></i> Export ke Excel</a>
                                 </div>
-                                <div class="alert alert-secondary mt-4" role="alert">
-                                    <span class="text-dark">
-                                        <strong>Important Note:</strong> <br>
-                                        - Fitur search hanya bisa search SKU yaa
-                                        {{-- If you want to print payroll, ignore the day, just look at the year and month, you can only print payrolls once a month, okay.<br><br> --}}
-                                    </span>
+                                <div class="so-note">
+                                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                                    <p>Kolom pencarian hanya mencari berdasarkan <strong>SKU</strong>. Untuk mencari nama barang, urutkan kolom Nama barang lalu telusuri per halaman. Tabel ini memuat ulang sendiri setiap 10 detik. Export ke Excel selalu berisi semua item di rak ini, tanpa terpengaruh pencarian.</p>
                                 </div>
                             </div>
                         </div>
@@ -183,6 +182,14 @@
 
                 ],
             });
+
+            // Muat ulang tabel setiap 10 detik; tetap di halaman, pencarian, dan urutan yang sama.
+            // Dilewati saat tab tidak terlihat supaya tidak membebani server.
+            setInterval(function() {
+                if (document.visibilityState === 'visible') {
+                    table.ajax.reload(null, false);
+                }
+            }, 10000);
         });
     </script>
 @endpush

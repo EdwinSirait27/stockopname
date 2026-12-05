@@ -15,6 +15,8 @@ use App\Models\Posopnamesublocation;
 use Illuminate\Support\Facades\Log;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Http;
+use App\Exports\ShowItemExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class dashboardController extends Controller
 {
@@ -177,8 +179,8 @@ class dashboardController extends Controller
             ->addColumn('action', function ($posopname) {
                 if ($posopname->status === 'CANCELED') {
                     return '
-            <button class="btn btn-sm btn-outline-secondary mx-1" disabled>
-                <i class="fas fa-eye-slash"></i> Locked
+            <button class="btn btn-sm btn-outline-secondary mx-1" disabled title="Opname ini dibatalkan dan tidak bisa dibuka">
+                <i class="fas fa-lock" aria-hidden="true"></i> Terkunci
             </button>
         ';
                 }
@@ -186,8 +188,8 @@ class dashboardController extends Controller
         <a href="' . route('pages.showdashboard', $posopname->opname_id) . '"
            class="btn btn-sm btn-outline-info mx-1"
            data-bs-toggle="tooltip"
-           title="Show opname: ' . e($posopname->opname_id) . '">
-            <i class="fas fa-eye"></i> Show
+           title="Buka opname ' . e($posopname->opname_id) . ' untuk melihat rak">
+            <i class="fas fa-table-list" aria-hidden="true"></i> Lihat rak
         </a>
     ';
             })
@@ -200,7 +202,7 @@ class dashboardController extends Controller
                     case 2:
                         return 'Per Item';
                     default:
-                        return 'Unknown';
+                        return 'Tidak diketahui';
                 }
             })
             ->rawColumns(['action'])
@@ -238,6 +240,28 @@ class dashboardController extends Controller
             ->get();
         return view('pages.showitem', compact('posopnamesublocation', 'opname_sub_location_id', 'posopname', 'opname_id', 'form_number'));
     }
+    public function exportshowitem($opname_sub_location_id)
+    {
+        $rak = Posopnamesublocation::with('opname.location')
+            ->where('opname_sub_location_id', $opname_sub_location_id)
+            ->firstOrFail();
+
+        Log::info('Export item rak ke Excel', [
+            'opname_sub_location_id' => $opname_sub_location_id,
+            'user_id' => Auth::id(),
+        ]);
+
+        $safe = fn ($v) => trim(preg_replace(['/[^A-Za-z0-9_]+/', '/-+/'], '-', (string) $v), '-');
+        $filename = 'Opname_' . $safe($rak->form_number ?: $opname_sub_location_id)
+            . '_' . $safe(optional(optional($rak->opname)->location)->name)
+            . '_' . now()->format('Ymd_His') . '.xlsx';
+
+        return Excel::download(
+            new ShowItemExport($opname_sub_location_id, $rak->form_number),
+            str_replace('__', '_', $filename)
+        );
+    }
+
     public function getshowitem(Request $request)
     {
         $query = Posopnameitem::select('pos_opname_item.*')
@@ -287,6 +311,8 @@ class dashboardController extends Controller
     }
     public function getPosopnamesublocations(Request $request)
     {
+        // Admin melihat semua lokasi, tetapi tombol Cetak hanya untuk Bos
+        $canPrint = Auth::user()->hasRole('Bos');
         $query = Posopnamesublocation::select('pos_opname_sub_location.*')
             ->with('sublocation', 'opname.location', 'users', 'oxy');
         if ($request->has('opname_id')) {
@@ -305,34 +331,35 @@ class dashboardController extends Controller
             });
         }
         return DataTables::of($query)
-            ->addColumn('action', function ($row) {
+            ->addColumn('action', function ($row) use ($canPrint) {
                 $showBtn = '
         <a href="' . route('opname.showitem', $row->opname_sub_location_id) . '"
-           class="btn btn-sm btn-primary">
-            <i class="fas fa-eye"></i> Show
+           class="btn btn-sm btn-outline-primary" title="Lihat item yang sudah dihitung di rak ini">
+            <i class="fas fa-eye" aria-hidden="true"></i> Lihat item
         </a>
     ';
                 if ($row->status === 'DRAFT') {
                     $printBtn = '
-            <button class="btn btn-sm btn-secondary" disabled>
-                <i class="fas fa-print"></i> Print
+            <button class="btn btn-sm btn-secondary" disabled title="Bisa dicetak setelah penginput menekan Minta cetak">
+                <i class="fas fa-print" aria-hidden="true"></i> Cetak
             </button>
         ';
                 } elseif (in_array($row->status, ['REQ PRINT', 'PRINTED'])) {
                     $printBtn = '
             <a href="' . route('opname.printitem', $row->opname_sub_location_id) . '"
-               class="btn btn-sm btn-success" target="_blank">
-                <i class="fas fa-print"></i> Print
+               class="btn btn-sm btn-primary" target="_blank" title="Buka lembar cetak di tab baru">
+                <i class="fas fa-print" aria-hidden="true"></i> Cetak
             </a>
         ';
                 } else {
                     $printBtn = '
-            <button class="btn btn-sm btn-secondary" disabled>
-                <i class="fas fa-print"></i> Print
+            <button class="btn btn-sm btn-secondary" disabled title="Bisa dicetak setelah penginput menekan Minta cetak">
+                <i class="fas fa-print" aria-hidden="true"></i> Cetak
             </button>
         ';
                 }
-                return $showBtn . ' ' . $printBtn;
+                // Cetak hanya untuk Bos; Admin hanya melihat item
+                return $canPrint ? $showBtn . ' ' . $printBtn : $showBtn;
             })
             ->rawColumns(['action'])
             ->make(true);

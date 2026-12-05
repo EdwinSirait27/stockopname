@@ -12,6 +12,9 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Validation\Rule;
 class RegisterController extends Controller
 {
+    /** Email yang otomatis diisi untuk setiap user baru dari form register. */
+    private const DEFAULT_EMAIL = 'it@mjm-bali.co.id';
+
     public function index()
     {
          $roles = Role::all();
@@ -109,6 +112,7 @@ class RegisterController extends Controller
     $user = User::create([
         'name' => $request->name,
         'username' => $request->username,
+        'email' => self::DEFAULT_EMAIL, // diisi otomatis, tidak dari form
         'password' => Hash::make($request->password),
     ]);
 
@@ -117,8 +121,6 @@ class RegisterController extends Controller
     // Assign role
     $user->assignRole($request->role);
     Log::info('Role assigned', ['user_id' => $user->id, 'role' => $request->role]);
-
-    
     // Regenerasi session untuk keamanan
     $request->session()->regenerate();
     Log::info('Session regenerated');

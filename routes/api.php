@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Response;
 
 
 // Route::post('register', [AuthController::class, 'register']);
-Route::post('login', [AuthController::class, 'login']);
+Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 // Route::middleware('jwt.auth')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Show Item')
+@section('title', 'Item rak')
 @push('style')
     <style>
         .text-center {
@@ -13,12 +13,14 @@
             <div class="section-header">
 
                 @if ($posopname->isNotEmpty())
-                    <h1>Pos Opname : {{ $posopname->first()->ambildarisublocation->location->name ?? 'Tidak diketahui' }}
+                    <h1>Item yang sudah dihitung
+                        <small>Lokasi {{ $posopname->first()->ambildarisublocation->location->name ?? 'tidak diketahui' }}. Daftar ini berisi barang yang sudah di-scan penginput beserta jumlah fisiknya.</small>
                     </h1>
                 @endif
 
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Stock Opname</a></div>
+                    <div class="breadcrumb-item"><a href="{{ route('dashboardadmin') }}">Daftar opname</a></div>
+                    <div class="breadcrumb-item">Item rak</div>
                 </div>
             </div>
             <div class="section-body">
@@ -30,9 +32,10 @@
                                 {{-- @if ($posopname->isNotEmpty())
                               
                                     @endif --}}
-                                <h4>Pos Sub Opname : </h4>
+                                <h4><span class="fas fa-box" aria-hidden="true"></span> Item di lokasi Anda</h4>
+                                <p class="so-card-sub">Lokasi
                                     {{-- {{ $posopname->first()->ambildarisublocation->name ?? 'Tidak diketahui' }}</h4> --}}
-                                    {{ Auth::user()->location->name ?? '-' }}
+                                    {{ Auth::user()->location->name ?? '-' }}</p>
                                 {{-- <h4>Detail Item - Form Number: {{ $form_number }}</h4> --}}
  {{-- <p><strong>Lokasi User:</strong> {{ Auth::user()->location->name ?? '-' }}</p> --}}
 
@@ -43,34 +46,31 @@
                                 <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                     role="alert">
                                     <div>{{ session('success') }}</div>
-                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                        data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                 </div>
                             @endif
                             <div class="card-body">
+                                <p class="so-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Geser tabel ke samping untuk melihat semua kolom.</p>
                                 <div class="table-responsive">
                                     <table class="table-sm table" id="users-table">
                                         <thead>
                                             <tr>
                                                 <th scope="col">SKU</th>
                                                 <th scope="col" class="text-center">Barcode</th>
-                                                <th scope="col" class="text-center">Name </th>
-                                                <th scope="col" class="text-center">Uom</th>
-                                                <th scope="col" class="text-center">Quantity</th>
+                                                <th scope="col" class="text-center">Nama barang</th>
+                                                <th scope="col" class="text-center">Satuan</th>
+                                                <th scope="col" class="text-center">Jumlah fisik</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                     </table>
                                 </div>
-                                <div class="action-buttons d-flex align-items-center gap-2">
-                                    <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+                                <div class="action-buttons so-actions">
+                                    <a href="javascript:history.back()" class="btn btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke daftar rak</a>
                                 </div>
-                                <div class="alert alert-secondary mt-4" role="alert">
-                                    <span class="text-dark">
-                                        <strong>Important Note:</strong> <br>
-                                        - Fitur search hanya bisa search SKU yaa
-                                        {{-- If you want to print payroll, ignore the day, just look at the year and month, you can only print payrolls once a month, okay.<br><br> --}}
-                                    </span>
+                                <div class="so-note">
+                                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                                    <p>Kolom pencarian hanya mencari berdasarkan <strong>SKU</strong>. Untuk mencari nama barang, urutkan kolom Nama barang lalu telusuri per halaman.</p>
                                 </div>
                             </div>
                         </div>

@@ -43,17 +43,17 @@ class dashboardAdminController extends Controller
         ->addColumn('action', function ($posopname) {
             if ($posopname->status === 'CANCELED') {
                 return '
-                    <button class="btn btn-sm btn-outline-secondary mx-1" disabled>
-                        <i class="fas fa-eye-slash"></i> Locked
-                    </button>
+                    <button class="btn btn-sm btn-outline-secondary mx-1" disabled title="Opname ini dibatalkan dan tidak bisa dibuka">
+                <i class="fas fa-lock" aria-hidden="true"></i> Terkunci
+            </button>
                 ';
             }
             return '
-                <a href="' . route('pages.showdashboardadmin', $posopname->opname_id) . '" 
+                <a href="' . route('pages.showdashboard', $posopname->opname_id) . '" 
                    class="btn btn-sm btn-outline-info mx-1" 
                    data-bs-toggle="tooltip" 
-                   title="Show opname: ' . e($posopname->opname_id) . '">
-                    <i class="fas fa-eye"></i> Show
+                   title="Buka opname ' . e($posopname->opname_id) . ' untuk melihat rak">
+                    <i class="fas fa-table-list" aria-hidden="true"></i> Lihat rak
                 </a>
             ';
         })
@@ -66,7 +66,7 @@ class dashboardAdminController extends Controller
                 case 2:
                     return 'Per Item';
                 default:
-                    return 'Unknown';
+                    return 'Tidak diketahui';
             }
         })
         ->rawColumns(['action'])
@@ -162,31 +162,31 @@ return DataTables::of($query)
    ->addColumn('action', function ($row) {
     $showBtn = '
         <a href="' . route('opname.showitemadmin', $row->opname_sub_location_id) . '"
-           class="btn btn-sm btn-primary">
-            <i class="fas fa-eye"></i> Show
+           class="btn btn-sm btn-outline-primary" title="Lihat item yang sudah dihitung di rak ini">
+            <i class="fas fa-eye" aria-hidden="true"></i> Lihat item
         </a>
     ';
 
     if ($row->status === 'DRAFT') {
         // Disable print button
         $printBtn = '
-            <button class="btn btn-sm btn-secondary" disabled>
-                <i class="fas fa-print"></i> Print
+            <button class="btn btn-sm btn-secondary" disabled title="Bisa dicetak setelah penginput menekan Minta cetak">
+                <i class="fas fa-print" aria-hidden="true"></i> Cetak
             </button>
         ';
     } elseif (in_array($row->status, ['REQ PRINT', 'PRINTED'])) {
         // Enable print button
         $printBtn = '
             <a href="' . route('opname.printitemadmin', $row->opname_sub_location_id) . '"
-               class="btn btn-sm btn-success" target="_blank">
-                <i class="fas fa-print"></i> Print
+               class="btn btn-sm btn-primary" target="_blank" title="Buka lembar cetak di tab baru">
+                <i class="fas fa-print" aria-hidden="true"></i> Cetak
             </a>
         ';
     } else {
         // Default: button disabled
         $printBtn = '
-            <button class="btn btn-sm btn-secondary" disabled>
-                <i class="fas fa-print"></i> Print
+            <button class="btn btn-sm btn-secondary" disabled title="Bisa dicetak setelah penginput menekan Minta cetak">
+                <i class="fas fa-print" aria-hidden="true"></i> Cetak
             </button>
         ';
     }

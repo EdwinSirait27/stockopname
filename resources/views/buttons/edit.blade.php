@@ -1,19 +1,19 @@
 @extends('layouts.app')
-@section('title', 'Edit mstocksoglo')
+@section('title', 'Ubah jadwal')
 @push('style')
     <!-- CSS Libraries -->
     <link rel="stylesheet" href="{{ asset('library/summernote/dist/summernote-bs4.css') }}">
-    <link rel="stylesheet" href="{{ asset('library/bootstrap-social/assets/css/bootstrap.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 @endpush
 @section('main')
     <div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Edit</h1>
+                <h1>Ubah jadwal buka stock opname
+                    <small>Pengguna hanya bisa masuk di antara waktu mulai dan waktu selesai. Atur ulang setiap kali periode opname baru dimulai.</small></h1>
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
-                    <div class="breadcrumb-item">Edit</div>
+                    <div class="breadcrumb-item"><a href="{{ url('buttons') }}">Jadwal buka SO</a></div>
+                    <div class="breadcrumb-item">Ubah</div>
                 </div>
             </div>
             <div class="section-body">
@@ -28,19 +28,19 @@
                                 @csrf
                                 @method('PUT')
                                 <div class="card-body">
-                                    <h4>Edit</h4>
+                                    <h4 class="mb-3">Periode login</h4>
                                     {{-- @if (session('status'))
-                                        <div class="alert alert-success">
+                                        <div class="alert alert-success" role="alert">
                                             {{ session('status') }}
                                         </div>
                                     @endif --}}
                                     @if (isset($success))
-                                        <div class="alert alert-success">
+                                        <div class="alert alert-success" role="alert">
                                             {{ $success }}
                                         </div>
                                     @endif
                                     @if ($errors->any())
-                                        <div class="alert alert-danger">
+                                        <div class="alert alert-danger" role="alert">
                                             <ul>
                                                 @foreach ($errors->all() as $error)
                                                     <li>{{ $error }}</li>
@@ -51,27 +51,27 @@
                                     <div class="row">
                                         <div class="form-group col-md-6 col-12">
 
-                                            <label>Start Date</label>
+                                            <label for="start_date">Dibuka mulai</label>
                                            <input type="datetime-local" class="form-control" id="start_date" name="start_date"
                                         value="{{ old('start_date', $button->start_date) }}" required>
                                             <div class="invalid-feedback">
-                                                Please fill in the start date
+                                                Isi waktu mulai.
                                             </div>
                                         </div>
                                         <div class="form-group col-md-6 col-12">
 
-                                            <label>End Date</label>
+                                            <label for="end_date">Ditutup pada</label>
                                            <input type="datetime-local" class="form-control" id="end_date" name="end_date"
                                         value="{{ old('end_date', $button->end_date) }}" required>
                                             <div class="invalid-feedback">
-                                                Please fill in the End date
+                                                Isi waktu selesai.
                                             </div>
                                         </div>
                                         <div class="form-group col-md-6 col-12">
 
-                                            <label>Ket</label>
+                                            <label for="ket">Keterangan</label>
                                             <input type="text" class="form-control" id="ket" name="ket"
-                                                value="{{ old('ket', $button->ket) }}">
+                                                value="{{ old('ket', $button->ket) }}" placeholder="Contoh: SO akhir bulan gudang DC">
                                         </div>
                                     </div>
                                 </div>
@@ -79,8 +79,8 @@
                                     <button type="submit" class="btn btn-primary">Save Changes</button>
                                 </div> --}}
                                 <div class="card-footer d-flex justify-content-between">
-                                    <a href="{{ url()->previous() }}" class="btn btn-secondary">Back</a>
-                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    <a href="{{ url()->previous() }}" class="btn btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali</a>
+                                    <button type="submit" class="btn btn-primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Simpan jadwal</button>
                                 </div>
                             </form>
                         </div>

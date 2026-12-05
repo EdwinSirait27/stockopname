@@ -56,19 +56,33 @@ return [
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
-         'mysql_second' => [
-        'driver' => 'mysql',
-        'host' => env('DB_SECOND_HOST', '103.139.193.173'),
-        'port' => env('DB_SECOND_PORT', '3307'),
-        'database' => env('DB_SECOND_DATABASE', 'oxysystem_unclejo'),
-        'username' => env('DB_SECOND_USERNAME', 'root'),
-        'password' => env('DB_SECOND_PASSWORD', 'Damai123$'),
-        'charset' => 'utf8', // Untuk MySQL 5
-        'collation' => 'utf8_general_ci', // Disarankan untuk MySQL 5.x
-        'prefix' => '',
-        'strict' => false, // Sesuaikan untuk MySQL 5
-        'engine' => null,
-    ],
+    //      'mysql_second' => [
+    //     'driver' => 'mysql',
+    //     'host' => env('DB_SECOND_HOST', '192.168.10.99'),
+    //     'port' => env('DB_SECOND_PORT', '3307'),
+    //     'database' => env('DB_SECOND_DATABASE', 'oxysystem_unclejo'),
+    //     'username' => env('DB_SECOND_USERNAME', 'root'),
+    //     'password' => env('DB_SECOND_PASSWORD', 'Damai123$'),
+    //     'charset' => 'utf8', // Untuk MySQL 5
+    //     'collation' => 'utf8_general_ci', // Disarankan untuk MySQL 5.x
+    //     'prefix' => '',
+    //     'strict' => false, // Sesuaikan untuk MySQL 5
+    //     'engine' => null,
+    //     'options' => [
+    //         PDO::ATTR_TIMEOUT => (int) env('DB_SECOND_TIMEOUT', 5), // gagal cepat jika server tidak bisa dijangkau
+    //     ],
+    // ],
+      'mysql_second' => [
+            'driver' => env('DB_OXY_CONNECTION'),
+            'host' => env('DB_OXY_HOST'),
+            'port' => env('DB_OXY_PORT', 3310),
+            'database' => env('DB_OXY_DATABASE'),
+            'username' => env('DB_OXY_USERNAME'),
+            'password' => env('DB_OXY_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+        ],
         // 'mysql3' => [
         //     'driver' => 'mysql',
         //     'host' => env('DB_HOST_THIRD', '127.0.0.1'),

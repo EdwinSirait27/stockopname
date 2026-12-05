@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'MJM')
+@section('title', 'Daftar opname')
 @push('style')
     <style>
         .text-center {
@@ -7,14 +7,15 @@
         }
     </style>
 @endpush
-@role('Bos')
+@hasanyrole('Bos|Admin')
     @section('main')
         <div class="main-content">
             <section class="section">
                 <div class="section-header">
-                    <h1>Stock Opname</h1>
+                    <h1>Daftar stock opname
+                        <small>Pantau setiap opname per lokasi, lalu buka satu opname untuk melihat hitungan per rak.</small></h1>
                     <div class="section-header-breadcrumb">
-                        <div class="breadcrumb-item active"><a href="/dashboard">Stock Opname</a></div>
+                        <div class="breadcrumb-item active">Daftar opname</div>
                     </div>
 
                 </div>
@@ -23,15 +24,14 @@
                         <div class="col-12 col-md-12 col-lg-12">
                             <div class="card">
                                 <div class="card-header">
-                                    <h4>Pos Opname</h4>
+                                    <h4><span class="fas fa-clipboard-list" aria-hidden="true"></span> Semua opname</h4>
 
                                 </div>
                                 @if (session('success'))
                                     <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                         role="alert">
                                         <div>{{ session('success') }}</div>
-                                        <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                            data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                        <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                     </div>
                                 @endif
 
@@ -43,9 +43,9 @@
                                     <form id="filter-form" class="mb-3">
                                         <div class="row">
                                             <div class="col-md-4">
-                                                <label for="location_name">Filter Location</label>
+                                                <label for="location_name">Saring per lokasi</label>
                                                 <select id="location_name" name="location_name" class="form-control">
-                                                    <option value="">-- All --</option>
+                                                    <option value="">Semua lokasi</option>
                                                     @foreach ($locations as $loc)
                                                         <option value="{{ $loc->name }}">{{ $loc->name }}</option>
                                                     @endforeach
@@ -54,26 +54,31 @@
                                         </div>
                                     </form>
 
+                                    <p class="so-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Geser tabel ke samping untuk melihat semua kolom.</p>
                                     <div class="table-responsive">
-                                        <table class="table-sm table" id="users-table">
+                                        <table class="table-sm table so-table-sticky-action" id="users-table">
                                             <thead>
                                                 <tr>
                                                     <th scope="col">No</th>
                                                     {{-- <th scope="col" class="text-center">Opname ID</th> --}}
-                                                    <th scope="col" class="text-center">Number</th>
-                                                    <th scope="col" class="text-center">Location</th>
-                                                    <th scope="col" class="text-center">Sub Location</th>
+                                                    <th scope="col" class="text-center">Nomor opname</th>
+                                                    <th scope="col" class="text-center">Lokasi</th>
+                                                    <th scope="col" class="text-center">Sub-lokasi</th>
                                                     <th scope="col" class="text-center">Status</th>
-                                                    <th scope="col" class="text-center">Opname Type</th>
-                                                    <th scope="col" class="text-center">Date</th>
-                                                    <th scope="col" class="text-center">Note</th>
+                                                    <th scope="col" class="text-center">Jenis</th>
+                                                    <th scope="col" class="text-center">Tanggal</th>
+                                                    <th scope="col" class="text-center">Catatan</th>
 
-                                                    <th scope="col" class="text-center">Action</th>
+                                                    <th scope="col" class="text-center">Aksi</th>
 
                                                 </tr>
                                             </thead>
                                             <tbody>
                                         </table>
+                                    </div>
+                                    <div class="so-note">
+                                        <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                        <p><strong>Draft</strong> berarti opname masih berjalan, <strong>Posted</strong> berarti sudah selesai di sistem POS, dan <strong>Dibatalkan</strong> terkunci sehingga tidak bisa dibuka. Pilih <strong>Lihat rak</strong> untuk memantau hitungan tiap rak dan mencetak lembar opname.</p>
                                     </div>
                                 </div>
                             </div>
@@ -135,6 +140,7 @@
                         {
                             data: 'status',
                             name: 'status',
+                            render: SO.statusRender,
                             className: 'text-center'
                         },
                         {
@@ -145,7 +151,7 @@
                         {
                             data: 'date',
                             name: 'date',
-                            className: 'text-center'
+                            className: 'text-center text-nowrap'
                         },
                         {
                             data: 'note',
@@ -168,15 +174,17 @@
             });
         </script>
     @endpush
-@endrole
-@role('Admin')
+@endhasanyrole
+{{-- Bagian Admin lama (hanya lokasi sendiri) tidak dipakai lagi: Admin memakai tampilan di atas. --}}
+@if (false)
     @section('main')
         <div class="main-content">
             <section class="section">
                 <div class="section-header">
-                    <h1>Stock Opname</h1>
+                    <h1>Daftar stock opname
+                        <small>Opname berstatus Draft di lokasi {{ Auth::user()->location->name ?? 'Anda' }}. Buka satu opname untuk melihat hitungan per rak dan item yang sudah di-scan.</small></h1>
                     <div class="section-header-breadcrumb">
-                        <div class="breadcrumb-item active"><a href="/dashboard">Stock Opname</a></div>
+                        <div class="breadcrumb-item active">Daftar opname</div>
                     </div>
 
                 </div>
@@ -185,15 +193,14 @@
                         <div class="col-12 col-md-12 col-lg-12">
                             <div class="card">
                                 <div class="card-header">
-                                    <h4>Pos Opname</h4>
+                                    <h4><span class="fas fa-clipboard-list" aria-hidden="true"></span> Opname di lokasi Anda</h4>
 
                                 </div>
                                 @if (session('success'))
                                     <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                         role="alert">
                                         <div>{{ session('success') }}</div>
-                                        <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                            data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                        <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                     </div>
                                 @endif
 
@@ -202,35 +209,24 @@
 
                                 <div class="card-body">
 
-                                    <form id="filter-form" class="mb-3">
-                                        <div class="row">
-                                            <div class="col-md-4">
-                                                <label for="location_name">Filter Location</label>
-                                                <select id="location_name" name="location_name" class="form-control">
-                                                    <option value="">-- All --</option>
-                                                    @foreach ($locations as $loc)
-                                                        <option value="{{ $loc->name }}">{{ $loc->name }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                        </div>
-                                    </form>
+                                    {{-- Admin hanya melihat lokasinya sendiri, jadi saringan lokasi tidak ditampilkan --}}
 
+                                    <p class="so-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Geser tabel ke samping untuk melihat semua kolom.</p>
                                     <div class="table-responsive">
-                                        <table class="table-sm table" id="users-table">
+                                        <table class="table-sm table so-table-sticky-action" id="users-table">
                                             <thead>
                                                 <tr>
                                                     <th scope="col">No</th>
                                                     <th scope="col" class="text-center">Opname ID</th>
-                                                    <th scope="col" class="text-center">Date</th>
+                                                    <th scope="col" class="text-center">Tanggal</th>
                                                     <th scope="col" class="text-center">Status</th>
-                                                    <th scope="col" class="text-center">Location</th>
-                                                    <th scope="col" class="text-center">Sub Location</th>
-                                                    <th scope="col" class="text-center">Opname Type</th>
-                                                    <th scope="col" class="text-center">Note</th>
-                                                    {{-- <th scope="col" class="text-center">Note</th>
+                                                    <th scope="col" class="text-center">Lokasi</th>
+                                                    <th scope="col" class="text-center">Sub-lokasi</th>
+                                                    <th scope="col" class="text-center">Jenis</th>
+                                                    <th scope="col" class="text-center">Catatan</th>
+                                                    {{-- <th scope="col" class="text-center">Catatan</th>
                                                 <th scope="col" class="text-center">Counter</th>
-                                                <th scope="col" class="text-center">Number</th>
+                                                <th scope="col" class="text-center">Nomor opname</th>
                                                 <th scope="col" class="text-center">Approval 1</th>
                                                 <th scope="col" class="text-center">Approval 2</th>
                                                 <th scope="col" class="text-center">Approval 3</th>
@@ -244,12 +240,16 @@
                                                 <th scope="col" class="text-center">User ID</th>
                                                 <th scope="col" class="text-center">Name</th>
                                                 <th scope="col" class="text-center">Type Opname</th> --}}
-                                                    <th scope="col" class="text-center">Action</th>
+                                                    <th scope="col" class="text-center">Aksi</th>
 
                                                 </tr>
                                             </thead>
                                             <tbody>
                                         </table>
+                                    </div>
+                                    <div class="so-note">
+                                        <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                        <p><strong>Draft</strong> berarti opname masih berjalan, <strong>Posted</strong> berarti sudah selesai di sistem POS, dan <strong>Dibatalkan</strong> terkunci sehingga tidak bisa dibuka. Pilih <strong>Lihat rak</strong> untuk memantau hitungan tiap rak dan mencetak lembar opname.</p>
                                     </div>
                                 </div>
                             </div>
@@ -303,13 +303,14 @@
                         {
                             data: 'date',
                             name: 'date',
-                            className: 'text-center'
+                            className: 'text-center text-nowrap'
                         },
 
 
                         {
                             data: 'status',
                             name: 'status',
+                            render: SO.statusRender,
                             className: 'text-center'
                         },
                         {
@@ -348,4 +349,4 @@
             });
         </script>
     @endpush
-@endrole
+@endif

@@ -5,6 +5,7 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
@@ -44,6 +45,29 @@ class RouteServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Batasi percobaan login (web & API) untuk mencegah brute force.
+        RateLimiter::for('login', function (Request $request) {
+            $username = Str::lower((string) $request->input('username'));
+
+            $response = function (Request $request, array $headers) {
+                $seconds = $headers['Retry-After'] ?? 60;
+                $message = "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.";
+
+                if ($request->expectsJson() || $request->is('api/*')) {
+                    return response()->json(['success' => false, 'message' => $message], 429, $headers);
+                }
+
+                return redirect('/')->with('error', $message)->withInput($request->only('username'));
+            };
+
+            return [
+                // maks 5 percobaan per menit untuk kombinasi username + IP
+                Limit::perMinute(5)->by($username.'|'.$request->ip())->response($response),
+                // maks 20 percobaan per menit per IP (mencegah tebak banyak username)
+                Limit::perMinute(20)->by('ip|'.$request->ip())->response($response),
+            ];
         });
     }
 }

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Show Dashboard')
+@section('title', 'Rak opname')
 @push('style')
     <style>
         .text-center {
@@ -12,11 +12,13 @@
         <section class="section">
             <div class="section-header">
                 @if ($posopname->isNotEmpty())
-                    <h1>Pos Opname : {{ $posopname->first()->ambildarisublocation->location->name ?? 'Tidak diketahui' }}
+                    <h1>Rak opname di {{ $posopname->first()->ambildarisublocation->location->name ?? 'lokasi tidak diketahui' }}
+                        <small>Pantau hitungan setiap rak, cetak lembar rak yang sudah selesai, lalu setujui hasilnya.</small>
                     </h1>
                 @endif
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Stock Opname</a></div>
+                    <div class="breadcrumb-item"><a href="{{ route('dashboardadmin') }}">Daftar opname</a></div>
+                    <div class="breadcrumb-item">Rak opname</div>
                 </div>
             </div>
             <div class="section-body">
@@ -26,8 +28,7 @@
                             <div class="card-header">
 
                                 @if ($posopname->isNotEmpty())
-                                    <h4>Pos Sub Opname :
-                                        {{ $posopname->first()->ambildarisublocation->name ?? 'Tidak diketahui' }}</h4>
+                                    <h4><span class="fas fa-warehouse" aria-hidden="true"></span> Sub-lokasi: {{ $posopname->first()->ambildarisublocation->name ?? 'tidak diketahui' }}</h4>
                                 @endif
 
 
@@ -37,36 +38,40 @@
                                 <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                     role="alert">
                                     <div>{{ session('success') }}</div>
-                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                        data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                 </div>
                             @endif
                             <div class="card-body">
+                                <p class="so-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Geser tabel ke samping untuk melihat semua kolom.</p>
                                 <div class="table-responsive">
-                                    <table class="table-sm table" id="users-table">
+                                    <table class="table-sm table so-table-sticky-action" id="users-table">
                                         <thead>
                                             <tr>
                                                 {{-- <th scope="col">No</th> --}}
-                                                <th scope="col" class="text-center">Form Number</th>
-                                                <th scope="col" class="text-center">Location</th>
-                                                <th scope="col" class="text-center">Sub Location </th>
+                                                <th scope="col" class="text-center">Kode rak</th>
+                                                <th scope="col" class="text-center">Lokasi</th>
+                                                <th scope="col" class="text-center">Sub-lokasi</th>
                                                 <th scope="col" class="text-center">Status</th>
-                                                <th scope="col" class="text-center">User</th>
-                                                <th scope="col" class="text-center">date</th>
-                                                <th scope="col" class="text-center">Action</th>
+                                                <th scope="col" class="text-center">Penginput</th>
+                                                <th scope="col" class="text-center">Tanggal</th>
+                                                <th scope="col" class="text-center">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                     </table>
                                 </div>
-                                <div class="action-buttons d-flex align-items-center gap-2">
+                                <div class="so-note">
+                                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                    <p>Urutan status rak: <strong>Draft</strong>, <strong>Sedang dihitung</strong>, <strong>Minta cetak</strong>, <strong>Sudah dicetak</strong>, lalu <strong>Disetujui</strong>. Tombol <strong>Cetak</strong> aktif setelah penginput menekan Minta cetak. Tabel ini memuat ulang sendiri setiap 5 detik.</p>
+                                </div>
+                                <div class="action-buttons so-actions">
                                     <button type="button" onclick="window.location='{{ route('dashboardadmin') }}'"
-                                        class="btn btn-danger btn-sm">
-                                        <i class="fas fa-users"></i> Back
+                                        class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke daftar
                                     </button>
 
-                                    <a href="{{ route('importsoadmin', $opname_id) }}" class="btn btn-primary btn-sm">
-                                        <i class="fas fa-file-import"></i> Import Stock Opname
+                                    <a href="{{ route('importsoadmin', $opname_id) }}" class="btn btn-primary">
+                                        <i class="fas fa-file-import" aria-hidden="true"></i> Import hasil dari Excel
                                     </a>
                                 </div>
                             </div>
@@ -119,6 +124,7 @@
                     {
                         data: 'status',
                         name: 'status',
+                        render: SO.statusRender,
                         className: 'text-center'
                     },
                     // {
@@ -150,7 +156,7 @@
                     {
                         data: 'date',
                         name: 'date',
-                        className: 'text-center'
+                        className: 'text-center text-nowrap'
                     },
                     {
                         data: 'action',
@@ -211,6 +217,7 @@
                     {
                         data: 'status',
                         name: 'status',
+                        render: SO.statusRender,
                         className: 'text-center'
                     },
                     {
@@ -228,7 +235,7 @@
                     {
                         data: 'date',
                         name: 'date',
-                        className: 'text-center'
+                        className: 'text-center text-nowrap'
                     },
                     {
                         data: 'action',

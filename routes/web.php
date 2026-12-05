@@ -3,6 +3,7 @@
 use App\Http\Controllers\dashboardController;
 use App\Http\Controllers\ScanbarcodeController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ButtonsController;
 use App\Http\Controllers\dashboardAdminController;
@@ -28,19 +29,15 @@ use App\Http\Controllers\DbController;
 Route::middleware('guest')->group(function () {
     Route::get('/', function (LoginController $controller) {
         return Auth::check() ? redirect('/dashboard') : $controller->index();
-    })->middleware('throttle:5,1')->name('login');
-    Route::post('/auth-login', [LoginController::class, 'login'])->name('auth-login.login');
+    })->name('login');
+    Route::post('/auth-login', [LoginController::class, 'login'])->middleware('throttle:login')->name('auth-login.login');
 });
 Route::middleware(['auth', 'role:Bos'])->group(function () {
     Route::post('/auth-register', [RegisterController::class, 'register'])->name('auth-register.register');
     Route::get('/auth-register', [RegisterController::class, 'index'])->name('auth-register.auth-register');
-    Route::get('/dashboard', [dashboardController::class, 'index'])->name('dashboard');
-    Route::get('/posopname/posopname', [dashboardController::class, 'getPosopnames'])->name('posopname.posopname');
-    Route::get('/showdashboard/{opname_id}', [dashboardController::class, 'show'])->name('pages.showdashboard');
   Route::post('/opname/{opname_id}/approve-all', [dashboardController::class, 'approveAll'])
     ->name('opname.approveAll');
 
-    Route::get('/posopnamesublocations/posopnamesublocations', [dashboardController::class, 'getPosopnamesublocations'])->name('posopnamesublocations.posopnamesublocations');
 
 
     Route::post('/scan-barcode', [ScanbarcodeController::class, 'scanBarcode'])->name('scan.barcode');
@@ -92,33 +89,54 @@ Route::middleware(['auth', 'role:Bos'])->group(function () {
     })->name('import.progress');
 
     // Halaman Show Item berdasarkan form_number
-    Route::get('/opname/showitem/{opname_sub_location_id}', [dashboardController::class, 'showitem'])
-        ->name('opname.showitem');
-
     // Endpoint DataTables untuk item berdasarkan form_number
-    Route::get('/opname/getshowitem', [dashboardController::class, 'getshowitem'])
-        ->name('opname.getshowitem');
     // routes/web.php
     Route::get('/opname/printitem/{opname_sub_location_id}', [dashboardController::class, 'printitem'])
         ->name('opname.printitem');
 });
-Route::middleware(['auth', 'role:Admin'])->group(function () {
-
-    Route::get('/dashboardadmin', [dashboardAdminController::class, 'index'])->name('dashboardadmin');
-    Route::get('/posopnameadmin/posopnameadmin', [dashboardAdminController::class, 'getPosopnamesadmin'])->name('posopnameadmin.posopnameadmin');
-    
-    Route::get('/importsoadmin/use/{opname_id}', [dashboardAdminController::class, 'indexsoadmin'])->name('importsoadmin');
-    Route::post('/importsoadmin/{opname_id}', [dashboardAdminController::class, 'importsoadmin'])->name('importsoadmin.use');
-    Route::get('/importsoadmin/downloadsoadmin/{filename}', [dashboardAdminController::class, 'downloadsoadmin'])->name('importsoadmin.downloadsoadmin');
-    Route::get('/showdashboardadmin/{opname_id}', [dashboardAdminController::class, 'showadmin'])->name('pages.showdashboardadmin');
-    Route::get('/posopnamesublocationsadmin/posopnamesublocationsadmin', [dashboardAdminController::class, 'getPosopnamesublocationsadmin'])->name('posopnamesublocationsadmin.posopnamesublocationsadmin');
-      Route::get('/opname/showitemadmin/{opname_sub_location_id}', [dashboardAdminController::class, 'showitemadmin'])
-        ->name('opname.showitemadmin');
-    Route::get('/opname/getshowitemadmin', [dashboardAdminController::class, 'getshowitemadmin'])
-        ->name('opname.getshowitemadmin');
-      Route::get('/opname/printitemadmin/{opname_sub_location_id}', [dashboardAdminController::class, 'printitemadmin'])
-        ->name('opname.printitemadmin');
+// Bos dan Admin: daftar opname, rak, item rak, dan export Excel.
+// Admin melihat semua lokasi; import, approve, dan cetak tetap khusus Bos.
+Route::middleware(['auth', 'role:Bos|Admin'])->group(function () {
+    Route::get('/dashboard', [dashboardController::class, 'index'])->name('dashboard');
+    Route::get('/posopname/posopname', [dashboardController::class, 'getPosopnames'])->name('posopname.posopname');
+    Route::get('/showdashboard/{opname_id}', [dashboardController::class, 'show'])->name('pages.showdashboard');
+    Route::get('/posopnamesublocations/posopnamesublocations', [dashboardController::class, 'getPosopnamesublocations'])->name('posopnamesublocations.posopnamesublocations');
+    Route::get('/opname/showitem/{opname_sub_location_id}', [dashboardController::class, 'showitem'])
+        ->name('opname.showitem');
+    // Export item rak ke Excel (kolom sama dengan tabel showitem)
+    Route::get('/opname/showitem/{opname_sub_location_id}/export', [dashboardController::class, 'exportshowitem'])
+        ->name('opname.showitem.export');
+    Route::get('/opname/getshowitem', [dashboardController::class, 'getshowitem'])
+        ->name('opname.getshowitem');
 });
+
+Route::middleware(['auth', 'role:Admin'])->group(function () {
+    // Alamat lama Admin, diarahkan ke dashboard bersama
+    Route::get('/dashboardadmin', fn () => redirect()->route('dashboard'))->name('dashboardadmin');
+});
+
+/*
+ * Halaman lama khusus Admin, dinonaktifkan: Admin sekarang memakai dashboard,
+ * showdashboard, dan opname/showitem bersama Bos (tanpa import, approve, dan cetak).
+ *
+ * Route::middleware(['auth', 'role:Admin'])->group(function () {
+ * 
+ *     Route::get('/dashboardadmin', [dashboardAdminController::class, 'index'])->name('dashboardadmin');
+ *     Route::get('/posopnameadmin/posopnameadmin', [dashboardAdminController::class, 'getPosopnamesadmin'])->name('posopnameadmin.posopnameadmin');
+ *     
+ *     Route::get('/importsoadmin/use/{opname_id}', [dashboardAdminController::class, 'indexsoadmin'])->name('importsoadmin');
+ *     Route::post('/importsoadmin/{opname_id}', [dashboardAdminController::class, 'importsoadmin'])->name('importsoadmin.use');
+ *     Route::get('/importsoadmin/downloadsoadmin/{filename}', [dashboardAdminController::class, 'downloadsoadmin'])->name('importsoadmin.downloadsoadmin');
+ *     Route::get('/showdashboardadmin/{opname_id}', [dashboardAdminController::class, 'showadmin'])->name('pages.showdashboardadmin');
+ *     Route::get('/posopnamesublocationsadmin/posopnamesublocationsadmin', [dashboardAdminController::class, 'getPosopnamesublocationsadmin'])->name('posopnamesublocationsadmin.posopnamesublocationsadmin');
+ *       Route::get('/opname/showitemadmin/{opname_sub_location_id}', [dashboardAdminController::class, 'showitemadmin'])
+ *         ->name('opname.showitemadmin');
+ *     Route::get('/opname/getshowitemadmin', [dashboardAdminController::class, 'getshowitemadmin'])
+ *         ->name('opname.getshowitemadmin');
+ *       Route::get('/opname/printitemadmin/{opname_sub_location_id}', [dashboardAdminController::class, 'printitemadmin'])
+ *         ->name('opname.printitemadmin');
+ * });
+ */
 Route::middleware(['auth', 'role:Admin|Bos|Penginput'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::put('/features-profile/update', [UserRoleController::class, 'updatePassword'])->name('features-profile.update');
@@ -149,7 +167,7 @@ Route::get('/redirect-by-role', function () {
     if ($user->hasRole('Bos')) {
         return redirect('/dashboard');
     } elseif ($user->hasRole('Admin')) {
-        return redirect('/dashboardadmin');
+        return redirect('/dashboard');
     } elseif ($user->hasRole('Penginput')) {
         $opnameId = $user->location_id;
         if (!$opnameId) {

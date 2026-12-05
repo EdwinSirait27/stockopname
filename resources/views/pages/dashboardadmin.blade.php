@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'MJM')
+@section('title', 'Daftar opname')
 @push('style')
     <style>
         .text-center {
@@ -12,9 +12,10 @@
     <div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Stock Opname</h1>
+                <h1>Daftar stock opname
+                        <small>Opname di lokasi Anda. Buka satu opname untuk melihat hitungan per rak.</small></h1>
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboardadmin">Stock Opname</a></div>
+                    <div class="breadcrumb-item active">Daftar opname</div>
                 </div>
 
             </div>
@@ -23,15 +24,14 @@
                     <div class="col-12 col-md-12 col-lg-12">
                         <div class="card">
                             <div class="card-header">
-                                <h4>Pos Opname</h4>
+                                <h4><span class="fas fa-clipboard-list" aria-hidden="true"></span> Semua opname</h4>
 
                             </div>
                             @if (session('success'))
                                 <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                     role="alert">
                                     <div>{{ session('success') }}</div>
-                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                        data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                 </div>
                             @endif
 
@@ -41,21 +41,22 @@
                             <div class="card-body">
 
 
-                                <div class="table-responsive">
-                                    <table class="table-sm table" id="users-table">
+                                <p class="so-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Geser tabel ke samping untuk melihat semua kolom.</p>
+                                    <div class="table-responsive">
+                                    <table class="table-sm table so-table-sticky-action" id="users-table">
                                         <thead>
                                             <tr>
                                                 <th scope="col">No</th>
-                                                <th scope="col" class="text-center">Number</th>
-                                                <th scope="col" class="text-center">Location</th>
-                                                <th scope="col" class="text-center">Sub Location</th>
+                                                <th scope="col" class="text-center">Nomor opname</th>
+                                                <th scope="col" class="text-center">Lokasi</th>
+                                                <th scope="col" class="text-center">Sub-lokasi</th>
                                                 <th scope="col" class="text-center">Status</th>
-                                                <th scope="col" class="text-center">Opname Type</th>
-                                                <th scope="col" class="text-center">Date</th>
-                                                <th scope="col" class="text-center">Note</th>
-                                                {{-- <th scope="col" class="text-center">Note</th>
+                                                <th scope="col" class="text-center">Jenis</th>
+                                                <th scope="col" class="text-center">Tanggal</th>
+                                                <th scope="col" class="text-center">Catatan</th>
+                                                {{-- <th scope="col" class="text-center">Catatan</th>
                                                 <th scope="col" class="text-center">Counter</th>
-                                                <th scope="col" class="text-center">Number</th>
+                                                <th scope="col" class="text-center">Nomor opname</th>
                                                 <th scope="col" class="text-center">Approval 1</th>
                                                 <th scope="col" class="text-center">Approval 2</th>
                                                 <th scope="col" class="text-center">Approval 3</th>
@@ -69,13 +70,17 @@
                                                 <th scope="col" class="text-center">User ID</th>
                                                 <th scope="col" class="text-center">Name</th>
                                                 <th scope="col" class="text-center">Type Opname</th> --}}
-                                                <th scope="col" class="text-center">Action</th>
+                                                <th scope="col" class="text-center">Aksi</th>
 
                                             </tr>
                                         </thead>
                                         <tbody>
                                     </table>
                                 </div>
+                                    <div class="so-note">
+                                        <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                        <p><strong>Draft</strong> berarti opname masih berjalan, <strong>Posted</strong> berarti sudah selesai di sistem POS, dan <strong>Dibatalkan</strong> terkunci sehingga tidak bisa dibuka. Pilih <strong>Lihat rak</strong> untuk memantau hitungan tiap rak dan mencetak lembar opname.</p>
+                                    </div>
                             </div>
                         </div>
                     </div>
@@ -141,6 +146,7 @@
                     {
                         data: 'status',
                         name: 'status',
+                        render: SO.statusRender,
                         className: 'text-center'
                     },
                     // {
@@ -156,7 +162,7 @@
                     {
                         data: 'date',
                         name: 'date',
-                        className: 'text-center'
+                        className: 'text-center text-nowrap'
                     },
                     {
                         data: 'note',

@@ -23,7 +23,7 @@ return new class extends Migration {
               $table->engine = 'InnoDB';
                $table->charset = 'utf8';
     $table->collation = 'utf8_unicode_ci';
-            $table->increments('id'); // permission id
+            $table->bigIncrements('id'); // permission id
             $table->string('name', 100);
             $table->string('guard_name', 100);
             $table->timestamps();
@@ -33,7 +33,7 @@ return new class extends Migration {
                $table->engine = 'InnoDB';
                $table->charset = 'utf8';
     $table->collation = 'utf8_unicode_ci';
-            $table->increments('id'); // role id
+            $table->bigIncrements('id'); // role id
             if ($teams || config('permission.testing')) { // permission.testing is a fix for sqlite testing
                 $table->unsignedBigInteger($columnNames['team_foreign_key'])->nullable();
                 $table->index($columnNames['team_foreign_key'], 'roles_team_foreign_key_index');

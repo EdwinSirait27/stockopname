@@ -32,9 +32,9 @@ class UserController extends Controller
                 $user->id_hashed = substr(hash('sha256', $user->id . env('APP_KEY')), 0, 8);
                 $user->action = '
                
-                    <a href="' . route('users.edit', $user->id_hashed) . '" class="mx-3" data-bs-toggle="tooltip" data-bs-original-title="Edit user"title="Edit User: ' . e($user->username) . '">
-                        <i class="fas fa-user-edit text-secondary"></i>
-                    </a>';
+                    <a href="' . route('users.edit', $user->id_hashed) . '" class="btn btn-sm btn-outline-secondary" aria-label="Ubah pengguna ' . e($user->username) . '">
+                    <i class="fas fa-pen" aria-hidden="true"></i> Ubah
+                </a>';
                 return $user;
             });
 
@@ -52,7 +52,7 @@ class UserController extends Controller
                     ->addColumn('location_name', function ($user) {
                 return !empty($user->Location) && !empty($user->Location->name)
                     ? $user->Location->name
-                    : 'Empty';
+                    : 'Belum diatur';
             })
             ->rawColumns(['roles','location_name', 'action'])
             ->make(true);

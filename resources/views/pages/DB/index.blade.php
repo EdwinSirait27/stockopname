@@ -1,6 +1,6 @@
 {{-- @extends('layouts.app')
 
-@section('title', 'Pilih dan Tampilkan Database')
+@section('title', 'Data stok')
 
 @push('style')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
@@ -10,20 +10,21 @@
     <div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Database Viewer</h1>
+                <h1>Data stok per database
+                    <small>Pilih sumber data untuk melihat saldo barang, lalu import saldo cabang yang dipilih ke database utama.</small></h1>
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
-                    <div class="breadcrumb-item">Database Viewer</div>
+                    <div class="breadcrumb-item"><a href="/dashboard">Daftar opname</a></div>
+                    <div class="breadcrumb-item">Data stok</div>
                 </div>
             </div>
 
             <div class="section-body">
                 <div class="card">
                     <div class="card-header">
-                        <h4>Choose Database</h4>
+                        <h4><span class="fas fa-database" aria-hidden="true"></span> Sumber data</h4>
                     </div>
                     @if (session('success'))
-                        <div class="alert alert-success">
+                        <div class="alert alert-success" role="alert">
                             {{ session('success') }}
                         </div>
                     @endif
@@ -32,11 +33,11 @@
                         <form action="{{ route('DB.index') }}" method="POST">
                             @csrf
                             <div class="form-group">
-                                <label for="db">Choose Database:</label>
+                                <label for="db">Database</label>
                                 <select class="form-control" name="db" id="db">
                                     <option value="mysql"
                                         {{ old('db', request('db', $db_yang_dipakai)) == 'mysql' ? 'selected' : '' }}>
-                                        Main Database</option>
+                                        Database utama</option>
                                     <option value="mysql2"
                                         {{ old('db', request('db', $db_yang_dipakai)) == 'mysql2' ? 'selected' : '' }}>
                                         se002</option>
@@ -52,7 +53,7 @@
                     <div class="card mt-4">
 
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <h4 class="mb-0">Data from connection: <strong>{{ $db_yang_dipakai }}</strong></h4>
+                            <h4 class="mb-0"><span class="fas fa-boxes-stacked" aria-hidden="true"></span> Saldo dari database <strong>{{ $db_yang_dipakai }}</strong></h4>
 
                             <form action="{{ route('stock.import') }}" method="POST" class="mb-0 d-flex align-items-center">
 
@@ -63,7 +64,7 @@
                                     <label for="bo_id" class="me-2 mb-0">Choose Branch</label>
                                     <select name="bo_id" id="bo_id" class="form-control" required
                                         style="min-width: 200px;">
-                                        <option value="" disabled selected>-- Choose Branch --</option>
+                                        <option value="" disabled selected>Pilih cabang</option>
                                         @foreach ($branch as $item)
                                             <option value="{{ $item->id }}">{{ $item->BO }}</option>
                                         @endforeach
@@ -86,7 +87,7 @@
                                         <th>MASUK</th>
                                         <th>KELUAR</th>
                                         <th>SALDO</th>
-                                        <th>Cabang</th>
+                                        <th>CABANG</th>
 
                                     </tr>
                                 </thead>
@@ -185,20 +186,21 @@
     <div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Database Viewer</h1>
+                <h1>Data stok per database
+                    <small>Pilih sumber data untuk melihat saldo barang, lalu import saldo cabang yang dipilih ke database utama.</small></h1>
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
-                    <div class="breadcrumb-item">Database Viewer</div>
+                    <div class="breadcrumb-item"><a href="/dashboard">Daftar opname</a></div>
+                    <div class="breadcrumb-item">Data stok</div>
                 </div>
             </div>
 
             <div class="section-body">
                 <div class="card">
                     <div class="card-header">
-                        <h4>Choose Database</h4>
+                        <h4><span class="fas fa-database" aria-hidden="true"></span> Sumber data</h4>
                     </div>
                     @if (session('success'))
-                        <div class="alert alert-success">
+                        <div class="alert alert-success" role="alert">
                             {{ session('success') }}
                         </div>
                     @endif
@@ -207,11 +209,11 @@
                         <form action="{{ route('DB.index') }}" method="POST">
                             @csrf
                             <div class="form-group">
-                                <label for="db">Choose Database:</label>
+                                <label for="db">Database</label>
                                 <select class="form-control" name="db" id="db">
                                     <option value="mysql"
                                         {{ old('db', request('db', $db_yang_dipakai)) == 'mysql' ? 'selected' : '' }}>
-                                        Main Database
+                                        Database utama
                                     </option>
                                     <option value="mysql2"
                                         {{ old('db', request('db', $db_yang_dipakai)) == 'mysql2' ? 'selected' : '' }}>
@@ -219,7 +221,7 @@
                                     </option>
                                 </select>
                             </div>
-                            <button type="submit" class="btn btn-primary mt-3">Tampilkan Data</button>
+                            <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-table" aria-hidden="true"></i> Tampilkan data</button>
                         </form>
                     </div>
                 </div>
@@ -230,21 +232,21 @@
                     <div class="card mt-4">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h4 class="mb-0">
-                                Data from connection: <strong>{{ $db_yang_dipakai }}</strong>
+                                <span class="fas fa-boxes-stacked" aria-hidden="true"></span> Saldo dari database <strong>{{ $db_yang_dipakai }}</strong>
                             </h4>
                             <form action="{{ route('stock.import') }}" method="POST" class="d-flex align-items-center mb-0">
                                 @csrf
                                 <div class="form-group mb-0 me-3" style="min-width: 250px;">
-                                    <label for="bo_id" class="form-label mb-1">Choose Branch</label>
+                                    <label for="bo_id" class="form-label mb-1">Cabang tujuan import</label>
                                     <select name="bo_id" id="bo_id" class="form-control" required>
-                                        <option value="" disabled selected>-- Choose Branch --</option>
+                                        <option value="" disabled selected>Pilih cabang</option>
                                         @foreach ($branch as $item)
                                             <option value="{{ $item->id }}">{{ $item->BO }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <input type="hidden" name="db" value="{{ $koneksi }}">
-                                <button type="submit" class="btn btn-primary align-self-end">Import to DB</button>
+                                <button type="submit" class="btn btn-primary align-self-end"><i class="fas fa-file-import" aria-hidden="true"></i> Import ke database utama</button>
                             </form>
                         </div>
 
@@ -261,7 +263,7 @@
                                         <th>MASUK</th>
                                         <th>KELUAR</th>
                                         <th>SALDO</th>
-                                        <th>Cabang</th>
+                                        <th>CABANG</th>
                                     </tr>
                                 </thead>
                             </table>

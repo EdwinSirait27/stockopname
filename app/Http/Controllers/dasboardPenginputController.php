@@ -134,7 +134,7 @@ class dasboardPenginputController extends Controller
             ->get();
         $posopnameitems = $posopnameitems->map(function ($item) {
             $item->action = '
-               <button class="btn btn-sm btn-primary" onclick="editItem(' . $item->opname_item_id . ')">Edit</button>
+               <button type="button" class="btn btn-sm btn-outline-primary" onclick="editItem(' . $item->opname_item_id . ')" aria-label="Ubah jumlah"><i class="fas fa-pen" aria-hidden="true"></i> Ubah</button>
     ';
             return $item;
         });

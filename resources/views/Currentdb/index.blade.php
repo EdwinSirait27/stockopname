@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'MJM')
+@section('title', 'Saldo stok')
 {{-- @push('style')
     <style>
         .text-center {
@@ -7,162 +7,17 @@
         }
     </style>
 @endpush --}}
-@push('styles')
-
-    <style>
-        /* Custom Pagination Styling */
-        .dataTables_wrapper .dataTables_paginate {
-            margin-top: 15px;
-            text-align: center;
-        }
-        
-        .dataTables_wrapper .dataTables_paginate .paginate_button {
-            display: inline-block;
-            padding: 8px 12px;
-            margin: 0 2px;
-            background: #fff;
-            border: 1px solid #dee2e6;
-            color: #495057;
-            text-decoration: none;
-            border-radius: 4px;
-            transition: all 0.3s ease;
-            font-size: 14px;
-            min-width: 40px;
-            text-align: center;
-        }
-        
-        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-            background: #e9ecef;
-            border-color: #adb5bd;
-            color: #495057;
-            transform: translateY(-1px);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-            background: #007bff;
-            border-color: #007bff;
-            color: white;
-            font-weight: bold;
-            box-shadow: 0 2px 4px rgba(0,123,255,0.3);
-        }
-        
-        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
-            color: #6c757d;
-            background: #f8f9fa;
-            border-color: #dee2e6;
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-        
-        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
-            background: #f8f9fa;
-            border-color: #dee2e6;
-            transform: none;
-            box-shadow: none;
-        }
-        
-        /* Page Size Selector Styling */
-        .dataTables_length {
-            margin-bottom: 15px;
-        }
-        
-        .dataTables_length select {
-            padding: 6px 30px 6px 10px;
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            background: #fff url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Cpath fill='%23343a40' d='m2 0-2 2h4zm0 5 2-2h-4z'/%3E%3C/svg%3E") no-repeat right 8px center;
-            background-size: 8px 10px;
-            appearance: none;
-        }
-        
-        /* Quick Jump Pagination */
-        .pagination-controls {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 15px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-        
-        .page-jump {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .page-jump input {
-            width: 60px;
-            padding: 6px 8px;
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            text-align: center;
-        }
-        
-        .page-jump button {
-            padding: 6px 12px;
-            background: #007bff;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        
-        .page-jump button:hover {
-            background: #0056b3;
-        }
-        
-        .page-size-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .page-size-btn {
-            padding: 4px 8px;
-            border: 1px solid #dee2e6;
-            background: #fff;
-            border-radius: 3px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: all 0.3s;
-        }
-        
-        .page-size-btn:hover {
-            background: #e9ecef;
-        }
-        
-        .page-size-btn.active {
-            background: #007bff;
-            color: white;
-            border-color: #007bff;
-        }
-        
-        /* Responsive */
-        @media (max-width: 768px) {
-            .pagination-controls {
-                flex-direction: column;
-                gap: 10px;
-            }
-            
-            .dataTables_wrapper .dataTables_paginate .paginate_button {
-                padding: 6px 8px;
-                margin: 0 1px;
-                font-size: 12px;
-                min-width: 32px;
-            }
-        }
-    </style>
+@push('style')
 @endpush
 @section('main')
     <div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Current Database</h1>
+                <h1>Saldo stok saat ini
+                    <small>Saldo barang yang sudah diimport ke database utama, per cabang. Saldo merah berarti minus.</small></h1>
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Stock Opname</a></div>
+                    <div class="breadcrumb-item"><a href="/dashboard">Daftar opname</a></div>
+                    <div class="breadcrumb-item">Saldo stok</div>
                 </div>
 
             </div>
@@ -171,10 +26,11 @@
                     <div class="col-12 col-md-12 col-lg-12">
                         <div class="card">
                             <div class="card-header">
-                                <h4>Current Database</h4>
+                                <h4><span class="fas fa-boxes-stacked" aria-hidden="true"></span> Saldo per barang</h4>
 
-                              <select id="filter-cabang" class="form-control" style="width: 200px;">
-    <option value="">-- ALL BRANCH --</option>
+                              <label for="filter-cabang" class="visually-hidden">Saring cabang</label>
+                              <select id="filter-cabang" class="form-control" style="width: 220px;">
+    <option value="">Semua cabang</option>
     @foreach ($listCabang as $CABANG)
         <option value="{{ $CABANG->CABANG }}">{{ $CABANG->CABANG }}</option>
     @endforeach
@@ -186,8 +42,7 @@
                                 <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                     role="alert">
                                     <div>{{ session('success') }}</div>
-                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                        data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                 </div>
                             @endif
 
@@ -363,7 +218,7 @@
                     error: function(xhr, error, code) {
                         console.log('Error:', error);
                         $('#users-table_processing').hide();
-                        alert('Terjadi kesalahan saat memuat data. Silakan refresh halaman.');
+                        $('#users-table tbody').html('<tr><td colspan="11" class="dataTables_empty so-table-error">Data gagal dimuat. Muat ulang halaman, atau hubungi admin jika terus terjadi.</td></tr>');
                     }
                 },
                 
@@ -557,7 +412,7 @@
                     error: function(xhr, error, code) {
                         console.log('Error:', error);
                         $('#users-table_processing').hide();
-                        alert('Terjadi kesalahan saat memuat data. Silakan refresh halaman.');
+                        $('#users-table tbody').html('<tr><td colspan="11" class="dataTables_empty so-table-error">Data gagal dimuat. Muat ulang halaman, atau hubungi admin jika terus terjadi.</td></tr>');
                     }
                 },
                 
@@ -666,22 +521,12 @@
                 
                 // Enhanced Language settings
                 language: {
-                    processing: '<div class="d-flex justify-content-center">' +
-                               '<div class="spinner-border text-primary" role="status">' +
-                               '<span class="sr-only">Loading...</span>' +
-                               '</div>' +
-                               '</div>',
-                    lengthMenu: "Displaying _MENU_ data pages",
-                    zeroRecords: "Data tidak ditemukan",
-                    info: "Displaying _START_ to _END_ from _TOTAL_ data",
-                    infoEmpty: "Displaying 0 sampai 0 dari 0 data",
-                    infoFiltered: "(filtered from _MAX_ total data)",
-                    search: "Search:",
+                    zeroRecords: "Tidak ada barang yang cocok dengan pencarian atau cabang ini.",
                     paginate: {
-                        first: "« First",
-                        last: "Last »",
-                        next: "Next",
-                        previous: "Previously"
+                        first: "Awal",
+                        last: "Akhir",
+                        next: "Berikutnya",
+                        previous: "Sebelumnya"
                     }
                 },
                 

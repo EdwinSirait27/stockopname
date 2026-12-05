@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Roles')
+@section('title', 'Peran')
 @push('style')
     <style>
         .text-center {
@@ -11,12 +11,13 @@
     <div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Roles Management</h1>
+                <h1>Peran (role)
+                    <small>Peran menentukan halaman yang bisa dibuka: Bos melihat semua lokasi, Admin lokasinya sendiri, Penginput hanya layar scan.</small></h1>
             </div>
                @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center" role="alert">
         <div>{{ session('success') }}</div>
-        <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+        <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
     </div>
 @endif
             <div class="section-body">
@@ -24,10 +25,10 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-                                <h4><i class="fas fa-user-shield"></i> List Roles</h4>
+                                <h4><span class="fas fa-user-shield" aria-hidden="true"></span> Semua peran</h4>
                                 <div class="card-header-action">
                                     <a href="{{ route('roles.create') }}" class="btn btn-primary">
-                                        <i class="fas fa-plus-circle"></i> Create Role
+                                        <i class="fas fa-plus" aria-hidden="true"></i> Tambah peran
                                     </a>
 
                                 </div>
@@ -35,13 +36,13 @@
 
                             <div class="card-body">
                                 <div class="table-responsive">
-                                    <table class="table table-striped table-hover" id="roles-table">
+                                    <table class="table table-hover so-table-sticky-action" id="roles-table">
                                         <thead>
                                             <tr>
                                                 <th class="text-center">No.</th>
-                                                <th class="text-center">Name</th>
-                                                <th class="text-center">Permissions</th>
-                                                <th class="text-center">Action</th>
+                                                <th class="text-center">Nama peran</th>
+                                                <th class="text-center">Hak akses</th>
+                                                <th class="text-center">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -76,9 +77,8 @@
                     [10, 25, 50, 100, "All"]
                 ],
                 language: {
-                    processing: '<i class="fa fa-spinner fa-spin fa-3x fa-fw"></i><span class="sr-only">Loading...</span>',
                     search: "_INPUT_",
-                    searchPlaceholder: "Search...",
+                    searchPlaceholder: "Cari peran…",
                 },
                 columns: [{
                         data: null,

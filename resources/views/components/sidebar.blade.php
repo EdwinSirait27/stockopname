@@ -1,40 +1,23 @@
 @if (!request()->query('webview'))
-    <div class="main-sidebar sidebar-style-2" style="overflow-y:auto; max-height:100vh;">
-        <aside id="sidebar-wrapper">
+    <div class="main-sidebar sidebar-style-2" style="overflow-y:auto; max-height:100dvh;">
+        <aside id="sidebar-wrapper" aria-label="Menu utama">
             <div class="sidebar-brand">
-                <a href="/dashboard">Stock Opname</a>
+                <a href="{{ url('redirect-by-role') }}">
+                    <img src="{{ asset('img/abc.png') }}" alt="" width="40" height="22">
+                    <span>Stock Opname<small>Mahendradata Jaya Mandiri</small></span>
+                </a>
             </div>
             <div class="sidebar-brand sidebar-brand-sm">
-                <a href="index.html">SO</a>
+                <a href="{{ url('redirect-by-role') }}" aria-label="Stock Opname, ke halaman utama">SO</a>
             </div>
             <ul class="sidebar-menu">
-                <li class="menu-header">Dashboard</li>
                 @role('Bos')
-                <li class="nav-item dropdown">
-                    <a href="#" class="nav-link has-dropdown"><i class="fas fa-fire"></i><span>Dashboard</span></a>
-                    <ul class="dropdown-menu">
-                        <li class="{{ Request::is('features-profile') ? 'active' : '' }}">
-                            <a class="nav-link" href="{{ url('features-profile') }}">Profile</a>
-                        </li>
-
-                        <li class='{{ Request::is('dashboard') ? 'active' : '' }}'>
-                            <a class="nav-link" href="{{ url('dashboard') }}">Dashboard</a>
-                        </li>
-              
-                        {{-- <li class='{{ Request::is('scanbarcode') ? 'active' : '' }}'>
-                            <a class="nav-link" href="{{ url('scanbarcode') }}">Scan Barcode</a>
-                        </li>
-                        <li class="{{ Request::is('blank-page') ? 'active' : '' }}">
-                            <a class="nav-link" href="{{ url('blank-page') }}">
-                                <i class="far fa-square"></i> <span>Blank Page</span>
-                            </a>
-                        </li>
-                        <li class="{{ Request::is('Opname') ? 'active' : '' }}">
-                            <a class="nav-link" href="{{ url('blank-page') }}">
-                                <i class="far fa-square"></i> <span>Blank Page</span>
-                            </a>
-                        </li> --}}
-                    </ul>
+                <li class="menu-header">Stock opname</li>
+                <li class="{{ Request::is('dashboard') || Request::is('showdashboard*') || Request::is('opname/*') || Request::is('importso*') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('dashboard') }}"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Daftar opname</span></a>
+                </li>
+                <li class="{{ Request::is('buttons*') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('buttons') }}"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Jadwal buka SO</span></a>
                 </li>
 
                     {{-- <li class="nav-item dropdown">
@@ -48,56 +31,40 @@
                             </li>
                         </ul>
                     </li> --}}
-                    <li class="nav-item dropdown">
-                        <a href="#" class="nav-link has-dropdown"><i class="fas fa-fire"></i><span>Roles & Permissions</span></a>
-                        <ul class="dropdown-menu">
-                            <li class="{{ Request::is('users') ? 'active' : '' }}">
-                                <a class="nav-link" href="{{ url('users') }}">Users</a>
-                            </li>
-                            <li class="{{ Request::is('roles') ? 'active' : '' }}">
-                                <a class="nav-link" href="{{ url('roles') }}">Roles</a>
-                            </li>
-                            <li class='{{ Request::is('permissions') ? 'active' : '' }}'>
-                                <a class="nav-link" href="{{ url('permissions') }}">Permissions</a>
-                            </li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a href="#" class="nav-link has-dropdown"><i class="fas fa-fire"></i><span>Turn On & Off</span></a>
-                        <ul class="dropdown-menu">
-                            <li class="{{ Request::is('buttons') ? 'active' : '' }}">
-                                <a class="nav-link" href="{{ url('buttons') }}">Turn On SO</a>
-                            </li>
-                        </ul>
-                    </li>
+                <li class="menu-header">Akses pengguna</li>
+                <li class="{{ Request::is('users*') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('users') }}"><i class="fas fa-users" aria-hidden="true"></i><span>Pengguna</span></a>
+                </li>
+                <li class="{{ Request::is('roles*') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('roles') }}"><i class="fas fa-user-shield" aria-hidden="true"></i><span>Peran (role)</span></a>
+                </li>
+                <li class="{{ Request::is('permissions*') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('permissions') }}"><i class="fas fa-key" aria-hidden="true"></i><span>Hak akses</span></a>
+                </li>
+                <li class="menu-header">Akun</li>
+                <li class="{{ Request::is('features-profile') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('features-profile') }}"><i class="fas fa-user-pen" aria-hidden="true"></i><span>Profil saya</span></a>
+                </li>
                 @endrole
                 @role('Admin')
-                <li class="nav-item dropdown">
-                    <a href="#" class="nav-link has-dropdown"><i class="fas fa-fire"></i><span>Dashboard</span></a>
-                    <ul class="dropdown-menu">
-                        <li class="{{ Request::is('features-profile') ? 'active' : '' }}">
-                            <a class="nav-link" href="{{ url('features-profile') }}">Profile</a>
-                        </li>
-
-                        <li class='{{ Request::is('dashboardadmin') ? 'active' : '' }}'>
-                            <a class="nav-link" href="{{ url('dashboardadmin') }}">Dashboard</a>
-                        </li>
-                    </ul>
+                <li class="menu-header">Stock opname</li>
+                <li class="{{ Request::is('dashboard') || Request::is('showdashboard*') || Request::is('opname/*') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('dashboard') }}"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Daftar opname</span></a>
+                </li>
+                <li class="menu-header">Akun</li>
+                <li class="{{ Request::is('features-profile') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('features-profile') }}"><i class="fas fa-user-pen" aria-hidden="true"></i><span>Profil saya</span></a>
                 </li>
                 @endrole
                 @role('Penginput')
-                <li class="nav-item dropdown">
-                    <a href="#" class="nav-link has-dropdown"><i class="fas fa-fire"></i><span>Dashboard</span></a>
-                    <ul class="dropdown-menu">
-                        <li class="{{ Request::is('features-profile') ? 'active' : '' }}">
-                            <a class="nav-link" href="{{ url('features-profile') }}">Profile</a>
-                        </li>
+                <li class="menu-header">Akun</li>
+                <li class="{{ Request::is('features-profile') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ url('features-profile') }}"><i class="fas fa-user-pen" aria-hidden="true"></i><span>Profil saya</span></a>
+                </li>
 
                         {{-- <li class='{{ Request::is('dashboardadmin') ? 'active' : '' }}'>
                             <a class="nav-link" href="{{ url('dashboardadmin') }}">Dashboard</a>
                         </li> --}}
-                    </ul>
-                </li>
                 @endrole
                 {{-- @role('Admin')
                     <li class="nav-item dropdown">

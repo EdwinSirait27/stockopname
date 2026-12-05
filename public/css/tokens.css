@@ -1,0 +1,50 @@
+/* Stock Opname tokens. Palette from the owner: #222831 ink, #393E46 ink-2, #948979 stone, #DFD0B8 sand. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Paper family, tinted toward the sand hue */
+  --color-paper: oklch(96.5% 0.010 85);      /* #f6f3ec page canvas */
+  --color-card: oklch(98.5% 0.006 85);       /* #fcfaf6 panels, lighter than the canvas */
+  --color-paper-2: oklch(93.5% 0.016 82);    /* #efe9de table heads, wells, hover */
+  --color-paper-3: oklch(86.3% 0.036 80);    /* #DFD0B8 sand: header band, highlights */
+  --color-sand-strong: oklch(80% 0.040 80);  /* sand, pressed */
+
+  /* Ink family */
+  --color-ink: oklch(27.5% 0.019 258);       /* #222831 text, sidebar */
+  --color-ink-2: oklch(36.2% 0.015 260);     /* #393E46 primary action, active nav */
+  --color-muted: oklch(50% 0.025 80);        /* #6b6253 secondary text, 5.4:1 on paper */
+  --color-stone: oklch(63.5% 0.027 77);      /* #948979 icons, ornaments, never small text */
+  --color-field: oklch(60% 0.030 78);        /* #8a7e6c input edges, 3.6:1 */
+  --color-rule: oklch(86% 0.022 80);         /* hairlines */
+  --color-side-muted: oklch(76% 0.030 78);   /* #bcaf9c secondary text on the dark sidebar, 6.9:1 */
+
+  /* Accent: the owner's charcoal carries the primary action; sand is its ink */
+  --color-accent: oklch(36.2% 0.015 260);
+  --color-accent-hover: oklch(27.5% 0.019 258);
+  --color-accent-ink: oklch(86.3% 0.036 80);
+  --color-focus: oklch(36.2% 0.015 260);
+  --color-focus-on-dark: oklch(86.3% 0.036 80);
+
+  /* States, muted to sit with the palette; each text colour clears 5:1 on its own wash */
+  --color-success: oklch(47% 0.10 150);      --color-success-strong: oklch(40% 0.10 150);      --color-success-bg: oklch(94% 0.030 150);  --color-success-rule: oklch(82% 0.050 150);
+  --color-error: oklch(50% 0.16 30);         --color-error-bg: oklch(94% 0.048 30);     --color-error-rule: oklch(82% 0.080 30);
+  --color-warning: oklch(48% 0.10 70);       --color-warning-bg: oklch(94% 0.030 70);   --color-warning-rule: oklch(82% 0.050 70);
+  --color-info: oklch(45% 0.04 250);         --color-info-bg: oklch(94% 0.012 250);     --color-info-rule: oklch(82% 0.020 250);
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+  --font-print: Arial, Helvetica, sans-serif;
+
+  --radius-card: 8px; --radius-control: 6px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: none;
+  --shadow-pop: 0 8px 24px oklch(27.5% 0.019 258 / 0.14);
+  --tracking-display: -0.02em;
+  --control-h: 40px;
+}

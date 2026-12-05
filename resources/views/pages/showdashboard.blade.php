@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Show Dashboard')
+@section('title', 'Rak opname')
 @push('style')
     <style>
         .text-center {
@@ -13,13 +13,19 @@
             <div class="section-header">
 
                 @if ($posopname->isNotEmpty())
-                    <h1>Pos Opname : {{ $posopname->first()->ambildarisublocation->location->name ?? 'Tidak diketahui' }}
+                    <h1>Rak opname di {{ $posopname->first()->ambildarisublocation->location->name ?? 'lokasi tidak diketahui' }}
+                        @role('Bos')
+                        <small>Pantau hitungan setiap rak, cetak lembar rak yang sudah selesai, lalu setujui hasilnya.</small>
+                        @else
+                        <small>Pantau hitungan setiap rak dan lihat item yang sudah di-scan penginput.</small>
+                        @endrole
                     </h1>
                 @endif
 
 
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Stock Opname</a></div>
+                    <div class="breadcrumb-item"><a href="{{ route('dashboard') }}">Daftar opname</a></div>
+                    <div class="breadcrumb-item">Rak opname</div>
                 </div>
             </div>
             <div class="section-body">
@@ -29,8 +35,7 @@
                             <div class="card-header">
 
                                 @if ($posopname->isNotEmpty())
-                                    <h4>Pos Sub Opname :
-                                        {{ $posopname->first()->ambildarisublocation->name ?? 'Tidak diketahui' }}</h4>
+                                    <h4><span class="fas fa-warehouse" aria-hidden="true"></span> Sub-lokasi: {{ $posopname->first()->ambildarisublocation->name ?? 'tidak diketahui' }}</h4>
                                 @endif
 
 
@@ -40,50 +45,57 @@
                                 <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                     role="alert">
                                     <div>{{ session('success') }}</div>
-                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                        data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                 </div>
                             @endif
                             <div class="card-body">
+                                <p class="so-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Geser tabel ke samping untuk melihat semua kolom.</p>
                                 <div class="table-responsive">
-                                    <table class="table-sm table" id="users-table">
+                                    <table class="table-sm table so-table-sticky-action" id="users-table">
                                         <thead>
                                             <tr>
-                                                <th scope="col" class="text-center">Form Number</th>
-                                                <th scope="col" class="text-center">Location</th>
-                                                <th scope="col" class="text-center">Sub Location </th>
+                                                <th scope="col" class="text-center">Kode rak</th>
+                                                <th scope="col" class="text-center">Lokasi</th>
+                                                <th scope="col" class="text-center">Sub-lokasi</th>
                                                 <th scope="col" class="text-center">Status</th>
-                                                <th scope="col" class="text-center">User</th>
-                                                <th scope="col" class="text-center">date</th>
-                                                <th scope="col" class="text-center">Action</th>
+                                                <th scope="col" class="text-center">Penginput</th>
+                                                <th scope="col" class="text-center">Tanggal</th>
+                                                <th scope="col" class="text-center">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                     </table>
                                 </div>
-                                <div class="action-buttons d-flex align-items-center gap-2">
+                                <div class="so-note">
+                                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                    <p>Urutan status rak: <strong>Draft</strong>, <strong>Sedang dihitung</strong>, <strong>Minta cetak</strong>, <strong>Sudah dicetak</strong>, lalu <strong>Disetujui</strong>. @role('Bos')Tombol <strong>Cetak</strong> aktif setelah penginput menekan Minta cetak. @endrole Tabel ini memuat ulang sendiri setiap 5 detik.</p>
+                                </div>
+                                <div class="action-buttons so-actions">
     <button 
         type="button" 
         onclick="window.location='{{ route('dashboard') }}'" 
-        class="btn btn-danger btn-sm"
+        class="btn btn-secondary"
     >
-        <i class="fas fa-users"></i> Back
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke daftar
     </button>
 
+    {{-- Import dan approve hanya untuk Bos --}}
+    @role('Bos')
     <a 
         href="{{ route('importso.use', $opname_id) }}" 
-        class="btn btn-primary btn-sm"
+        class="btn btn-secondary"
     >
-        <i class="fas fa-file-import"></i> Import Stock Opname
+        <i class="fas fa-file-import" aria-hidden="true"></i> Import hasil dari Excel
     </a>
     <form id="approved"
         action="{{ route('opname.approveAll', $opname_id) }}" 
         method="POST">
         @csrf
-        <button type="submit" id="approved-button" class="btn btn-warning btn-sm">
-            <i class="fas fa-check"></i> Approve Semua PRINTED
+        <button type="submit" id="approved-button" class="btn btn-primary">
+            <i class="fas fa-check-double" aria-hidden="true"></i> Setujui semua rak yang sudah dicetak
         </button>
     </form>
+    @endrole
 </div>
 
                             </div>
@@ -148,6 +160,7 @@
                     {
                         data: 'status',
                         name: 'status',
+                        render: SO.statusRender,
                         className: 'text-center'
                     },
                     // {
@@ -177,7 +190,7 @@
                     {
                         data: 'date',
                         name: 'date',
-                        className: 'text-center'
+                        className: 'text-center text-nowrap'
                     },
                     {
                         data: 'action',
@@ -194,17 +207,15 @@
         });
     </script>
     <script>
-         document.getElementById('approved-button').addEventListener('click', function(e) {
+         document.getElementById('approved-button')?.addEventListener('click', function(e) {
             e.preventDefault(); // Mencegah pengiriman form langsung
             Swal.fire({
-                title: 'Are You Sure?',
-                text: "Change status from Printed to Approved!",
+                title: 'Setujui semua rak yang sudah dicetak?',
+                text: "Setiap rak berstatus Sudah dicetak akan berubah menjadi Disetujui. Rak dengan status lain tidak berubah.",
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, Assign!',
-                cancelButtonText: 'Abort'
+                confirmButtonText: 'Ya, setujui',
+                cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
                     // Jika pengguna mengkonfirmasi, submit form
@@ -215,8 +226,8 @@
           @if (session('success'))
             Swal.fire({
                 icon: 'success',
-                title: 'Success',
-                text: '{{ session('success') }}',
+                title: 'Berhasil',
+                text: @json(session('success')),
             });
         @endif
     </script>

@@ -1,139 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Role')
+@section('title', 'Ubah peran')
 @push('style')
     <link rel="stylesheet" href="{{ asset('library/summernote/dist/summernote-bs4.css') }}">
-    <link rel="stylesheet" href="{{ asset('library/bootstrap-social/assets/css/bootstrap.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        /* Mobile responsive improvements */
-        @media (max-width: 767.98px) {
-            .section-header {
-                padding: 15px 0;
-            }
-            
-            .section-header h1 {
-                font-size: 1.5rem;
-                margin-bottom: 10px;
-            }
-            
-            .section-header-breadcrumb {
-                font-size: 0.875rem;
-            }
-            
-            .card-header h4 {
-                font-size: 1.1rem;
-                word-break: break-word;
-            }
-            
-            .form-group label {
-                font-weight: 600;
-                font-size: 0.9rem;
-            }
-            
-            .form-control {
-                font-size: 16px; /* Prevents zoom on iOS */
-            }
-            
-            .permissions-grid {
-                display: grid;
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-            
-            .permission-item {
-                padding: 12px;
-                border: 1px solid #e9ecef;
-                border-radius: 6px;
-                background-color: #f8f9fa;
-            }
-            
-            .permission-item:hover {
-                background-color: #e9ecef;
-            }
-            
-            .form-check {
-                margin-bottom: 0;
-            }
-            
-            .form-check-label {
-                font-size: 0.9rem;
-                padding-left: 5px;
-                cursor: pointer;
-                word-break: break-word;
-            }
-            
-            .form-check-input {
-                transform: scale(1.2);
-                margin-top: 2px;
-            }
-            
-            .card-footer {
-                padding: 15px;
-                text-align: center !important;
-            }
-            
-            .btn {
-                min-width: 120px;
-                margin: 5px;
-                padding: 10px 15px;
-            }
-            
-            .btn-group-mobile {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-        }
-        
-        @media (min-width: 768px) {
-            .permissions-grid {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-                gap: 10px;
-            }
-            
-            .permission-item {
-                padding: 10px;
-                border: 1px solid #e9ecef;
-                border-radius: 4px;
-                background-color: #f8f9fa;
-            }
-        }
-        
-        @media (min-width: 992px) {
-            .permissions-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-        
-        @media (min-width: 1200px) {
-            .permissions-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
-        
-        /* Enhanced checkbox styling */
-        .form-check-input:checked {
-            background-color: #007bff;
-            border-color: #007bff;
-        }
-        
-        .permission-item.checked {
-            background-color: #e3f2fd;
-            border-color: #2196f3;
-        }
-    </style>
 @endpush
 
 @section('main')
     <div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Edit Role</h1>
+                <h1>Ubah hak akses peran
+                    <small>Centang hak akses yang boleh dipakai peran ini. Nama peran tidak bisa diubah karena dipakai oleh aplikasi.</small></h1>
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item"><a href="{{ route('roles.index') }}">Roles</a></div>
-                    <div class="breadcrumb-item">Edit Role</div>
+                    <div class="breadcrumb-item"><a href="{{ route('roles.index') }}">Peran</a></div>
+                    <div class="breadcrumb-item">Ubah</div>
                 </div>
             </div>
 
@@ -142,16 +23,16 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-                                <h4>Editing Role: {{ $role->name }}</h4>
+                                <h4><span class="fas fa-user-shield" aria-hidden="true"></span> Peran {{ $role->name }}</h4>
                             </div>
                             <form id="roles-edit" action="{{ route('roles.update', $id) }}" method="POST">
                                 @csrf
                                 @method('PUT')
                                 <div class="card-body">
                                     <div class="form-group">
-                                        <label>Role Name</label>
+                                        <label for="role-name">Nama peran</label>
                                         <input type="text" class="form-control @error('name') is-invalid @enderror"
-                                            name="name" value="{{ old('name', $role->name) }}" readonly>
+                                            name="name" id="role-name" value="{{ old('name', $role->name) }}" readonly>
                                         @error('name')
                                             <div class="invalid-feedback">
                                                 {{ $message }}
@@ -160,7 +41,7 @@
                                     </div>
                                     
                                     <div class="form-group">
-                                        <label>Permissions</label>
+                                        <label>Hak akses: {{ count($rolePermissions) }} dari {{ count($permissions) }} aktif</label>
                                         @error('permissions')
                                             <div class="alert alert-danger mb-3">{{ $message }}</div>
                                         @enderror
@@ -191,13 +72,11 @@
                                         <div class="d-md-flex justify-content-end">
                                             <a href="{{ route('roles.index') }}" class="btn btn-secondary mr-md-2">
                                                 <i class="fas fa-arrow-left"></i> 
-                                                <span class="d-none d-sm-inline">Cancel</span>
-                                                <span class="d-sm-none">Back</span>
+                                                <span>Batal</span>
                                             </a>
                                             <button type="submit" class="btn btn-primary">
                                                 <i class="fas fa-save"></i> 
-                                                <span class="d-none d-sm-inline">Update Role</span>
-                                                <span class="d-sm-none">Update</span>
+                                                <span>Simpan hak akses</span>
                                             </button>
                                         </div>
                                     </div>

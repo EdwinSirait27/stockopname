@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Register')
+@section('title', 'Tambah pengguna')
 
 @push('style')
     <!-- CSS Libraries -->
@@ -11,14 +11,15 @@
 @section('main')
     <div class="card card-primary">
         <div class="card-header">
-            <h4>Register</h4>
+            <h4>Tambah pengguna</h4>
+            <p class="so-card-sub">Buat akun untuk Bos, Admin, atau Penginput. Lokasi kerja diatur setelah akun dibuat, lewat menu Pengguna.</p>
         </div>
      
         <div class="card-body">
             <form id="departments-create" action="{{ route('auth-register.register') }}" method="POST">
                 @csrf
                 @if ($errors->any())
-    <div class="alert alert-danger">
+    <div class="alert alert-danger" role="alert">
         <ul class="mb-0">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -29,16 +30,16 @@
 
                 <div class="row">
                     <div class="form-group col-6">
-                        <label for="Name">Name</label>
-                        <input id="name" type="text" placeholder="Fill your name"
+                        <label for="name">Nama lengkap</label>
+                        <input id="name" type="text" placeholder="Nama sesuai identitas"
                             class="form-control text-capitalize" name="name" value="{{ old('name') }}" autofocus>
 
                     </div>
                     <div class="form-group col-6">
                         <label for="username">Username</label>
-                        <input id="username" placeholder="create your username" type="number"
+                        <input id="username" placeholder="Contoh: 08123456789" type="number" inputmode="numeric" aria-describedby="username-help"
                             class="form-control"value="{{ old('username') }}" name="username" autofocus>
-                        <small class="form-text text-muted">*min 8 character exp:08234729</small>
+                        <small id="username-help" class="form-text text-muted">Angka saja, minimal 3 digit. Biasanya nomor HP.</small>
                     </div>
 
                     <script>
@@ -49,23 +50,23 @@
                     <div class="form-group col-6">
                         <label for="password">Password</label>
                         <div class="input-group">
-                            <input id="password" placeholder="create your password" type="password"
-                                class="form-control pwstrength" data-indicator="pwindicator" name="password">
+                            <input id="password" placeholder="Password awal" type="password"
+                                class="form-control pwstrength" data-indicator="pwindicator" name="password" autocomplete="new-password" aria-describedby="password-help">
                                 
                                 <div class="input-group-append">
-                                    <span class="input-group-text" onclick="togglePassword()" style="cursor: pointer;">
-                                        <i class="fa fa-eye" id="eyeIcon"></i>
-                                    </span>
+                                    <button type="button" class="btn btn-outline-secondary btn-icon" onclick="togglePassword()" aria-label="Tampilkan atau sembunyikan password">
+                                        <i class="fa fa-eye" id="eyeIcon" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                             </div>
-                            <small class="form-text text-muted">*min 8 character exp:08234729</small>
+                            <small id="password-help" class="form-text text-muted">Minimal 3 karakter, tanpa spasi. Minta pengguna menggantinya lewat Profil saya.</small>
                         <div id="pwindicator" class="pwindicator">
                             <div class="bar"></div>
                             <div class="label"></div>
                         </div>
                     </div>
                        {{-- <div class="form-group col-6">
-                        <label for="role">Role</label>
+                        <label for="role">Peran</label>
                         <select name="role" onchange="this.form.submit()">
         <option value="">-- All Role --</option>
         @foreach ($roles as $r)
@@ -76,9 +77,9 @@
     </select>
                     </div> --}}
                     <div class="form-group col-6">
-    <label for="role">Role</label>
+    <label for="role">Peran</label>
     <select name="role" id="role" class="form-control select2" required>
-        <option value="">-- Pilih Role --</option>
+        <option value="">Pilih peran</option>
         @foreach ($roles as $r)
             <option value="{{ $r->name }}" {{ old('role') === $r->name ? 'selected' : '' }}>
                 {{ ucfirst($r->name) }}
@@ -113,10 +114,10 @@
                 </div> --}}
                 <div class="form-group d-flex justify-content-between">
                     <a href="{{ route('dashboard') }}" class="btn btn-secondary btn-lg">
-                        Back
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali
                     </a>
-                    <button type="submit" id="create-btn" class="btn btn-success btn-lg">
-                        Register
+                    <button type="submit" id="create-btn" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus" aria-hidden="true"></i> Buat akun
                     </button>
                 </div>
 
@@ -142,8 +143,8 @@
 <script>
        @if (session('success'))
             Swal.fire({
-                title: 'Success!',
-                text: "{{ session('success') }}",
+                title: 'Akun dibuat',
+                text: @json(session('success')),
                 icon: 'success',
                 confirmButtonText: 'OK'
             });
@@ -151,8 +152,8 @@
 
         @if (session('error'))
             Swal.fire({
-                title: 'Failed!',
-                text: "{{ session('error') }}",
+                title: 'Akun belum dibuat',
+                text: @json(session('error')),
                 icon: 'error',
                 confirmButtonText: 'OK'
             });
@@ -160,14 +161,12 @@
       document.getElementById('create-btn').addEventListener('click', function(e) {
             e.preventDefault(); // Mencegah pengiriman form langsung
             Swal.fire({
-                title: 'Are You Sure?',
-                text: "Make sure the data you entered is correct!",
+                title: 'Buat akun ini?',
+                text: "Periksa lagi nama, username, dan peran sebelum menyimpan.",
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, Assign!',
-                cancelButtonText: 'Abort'
+                confirmButtonText: 'Ya, buat akun',
+                cancelButtonText: 'Periksa lagi'
             }).then((result) => {
                 if (result.isConfirmed) {
                     // Jika pengguna mengkonfirmasi, submit form
@@ -177,7 +176,7 @@
         });
     $(document).ready(function() {
         $('#role').select2({
-            placeholder: '-- All Role --',
+            placeholder: 'Pilih peran',
             allowClear: false
         });
     });

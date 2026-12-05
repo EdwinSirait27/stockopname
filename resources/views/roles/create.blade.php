@@ -1,8 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Create Roles')
+@section('title', 'Tambah peran')
 @push('style')
   <link rel="stylesheet" href="{{ asset('library/summernote/dist/summernote-bs4.css') }}">
-    <link rel="stylesheet" href="{{ asset('library/bootstrap-social/assets/css/bootstrap.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 @endpush
 
@@ -11,10 +10,11 @@
         <section class="section">
             <!-- Section Header -->
             <div class="section-header">
-                <h1>Create Role</h1>
+                <h1>Tambah peran
+                    <small>Beri nama peran lalu centang hak akses yang boleh dipakai pemegang peran ini.</small></h1>
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item"><a href="{{ route('roles.index') }}">Roles</a></div>
-                    <div class="breadcrumb-item">Create Role</div>
+                    <div class="breadcrumb-item"><a href="{{ route('roles.index') }}">Peran</a></div>
+                    <div class="breadcrumb-item">Tambah</div>
                 </div>
             </div>
 
@@ -24,7 +24,7 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-                                <h4>Create Role</h4>
+                                <h4><span class="fas fa-user-shield" aria-hidden="true"></span> Peran baru</h4>
                             </div>
 
                             <div class="card-body">
@@ -33,12 +33,13 @@
 
                                     <!-- Role Name Input -->
                                     <div class="form-group row mb-3">
-                                        <label for="name" class="col-md-2 col-form-label">Role Name</label>
+                                        <label for="name" class="col-md-2 col-form-label">Nama peran</label>
                                         <div class="col-md-10">
                                             <input id="name" type="text"
                                                 class="form-control @error('name') is-invalid @enderror" name="name"
                                                 value="{{ old('name') }}" required autofocus
-                                                placeholder="Enter role name (letters, numbers, underscore, hyphen only)">
+                                                placeholder="Contoh: Supervisor" aria-describedby="role-name-help">
+                                            <small id="role-name-help" class="form-text">Huruf, angka, garis bawah, dan tanda hubung saja.</small>
 
                                             @error('name')
                                                 <span class="invalid-feedback" role="alert">
@@ -72,6 +73,7 @@
                                             @enderror
                                         </div>
                                     </div> --}}
+                                    <p class="col-form-label mb-2">Hak akses untuk peran ini</p>
                                     <div class="row">
     @foreach ($permissions as $permission)
         <div class="col-md-4">
@@ -92,10 +94,10 @@
                                     <div class="form-group row mb-0">
                                         <div class="col-md-10 offset-md-2">
                                             <button type="submit"  class="btn btn-primary">
-                                                <i class="fas fa-save"></i> Create Role
+                                                <i class="fas fa-floppy-disk" aria-hidden="true"></i> Simpan peran
                                             </button>
                                             <a href="{{ route('roles.index') }}" class="btn btn-secondary">
-                                                <i class="fas fa-times"></i> Cancel
+                                                <i class="fas fa-xmark" aria-hidden="true"></i> Batal
                                             </a>
                                         </div>
                                     </div>

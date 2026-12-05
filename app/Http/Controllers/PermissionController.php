@@ -20,8 +20,8 @@ class PermissionController extends Controller
             ->map(function ($permission) {
                 $permission->id_hashed = substr(hash('sha256', $permission->id . env('APP_KEY')), 0, 8);
                 $permission->action = '
-                <a href="' . route('permissions.edit', $permission->id_hashed) . '" class="mx-3" data-bs-toggle="tooltip" data-bs-original-title="Edit permission" title="Edit Permission: ' . e($permission->name) . '">
-                    <i class="fas fa-user-edit text-secondary"></i>
+                <a href="' . route('permissions.edit', $permission->id_hashed) . '" class="btn btn-sm btn-outline-secondary" aria-label="Ubah hak akses ' . e($permission->name) . '">
+                    <i class="fas fa-pen" aria-hidden="true"></i> Ubah
                 </a>
                ';
                 return $permission;

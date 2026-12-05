@@ -32,7 +32,7 @@ class LoginController extends Controller
 public function login(Request $request)
 {
     $request->validate([
-        'username' => 'required|exists:users,username',
+        'username' => ['required', 'string', 'max:255'],
         'password' => ['required', 'regex:/^\S+$/', 'max:255'],
     ]);
 
@@ -46,17 +46,22 @@ public function login(Request $request)
         if ($user->hasRole('Bos')) {
             return redirect()->intended('/dashboard')->with('success', 'Login sebagai Bos');
         } elseif ($user->hasRole('Admin')) {
-            return redirect()->intended('/dashboardadmin')->with('success', 'Login sebagai Admin');
+            return redirect()->intended('/dashboard')->with('success', 'Login sebagai Admin');
         } elseif ($user->hasRole('Penginput')) {
             $locationId = $user->location_id;
 
             if (!$locationId) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
                 return redirect('/')->withErrors(['username' => 'Location ID tidak ditemukan.']);
             }
 
             return redirect()->route('dashboardpenginput', ['opname_id' => $locationId])->with('success', 'Login sebagai Penginput');
         } else {
             Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
             return redirect('/')->withErrors([
                 'username' => 'Role tidak diizinkan mengakses sistem ini.',
             ]);

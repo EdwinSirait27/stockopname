@@ -46,7 +46,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Token API kedaluwarsa setelah 7 hari (dalam menit)
+    'expiration' => env('SANCTUM_EXPIRATION', 60 * 24 * 7),
 
     /*
     |--------------------------------------------------------------------------

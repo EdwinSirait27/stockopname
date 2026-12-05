@@ -35,8 +35,8 @@ class RoleController extends Controller
             ->map(function ($role) {
                 $role->id_hashed = substr(hash('sha256', $role->id . env('APP_KEY')), 0, 8);
                 $role->action = '
-                <a href="' . route('roles.edit', $role->id_hashed) . '" class="mx-3" data-bs-toggle="tooltip" data-bs-original-title="Edit role" title="Edit Role: ' . e($role->name) . '">
-                    <i class="fas fa-user-edit text-secondary"></i>
+                <a href="' . route('roles.edit', $role->id_hashed) . '" class="btn btn-sm btn-outline-secondary" aria-label="Ubah peran ' . e($role->name) . '">
+                    <i class="fas fa-pen" aria-hidden="true"></i> Ubah
                 </a>
             ';
                 return $role;
@@ -47,7 +47,7 @@ class RoleController extends Controller
             ->addColumn('permissions', function ($role) {
                 return $role->permissions->count()
                     ? $role->permissions->pluck('name')->implode(', ')
-                    : 'Empty';
+                    : 'Belum diatur';
             })
 
             ->rawColumns(['action'])

@@ -2,81 +2,51 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>@yield('title', 'Aplikasi')</title>
+    <meta name="theme-color" content="#222831">
+    <title>@yield('title', 'Stock Opname') | Stock Opname</title>
 
     {{-- Bootstrap CSS (opsional) --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    {{-- Style custom global --}}
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background: #f4f4f4;
-            font-family: Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        header {
-            background-color: #007bff;
-            color: white;
-            padding: 0.8rem 1rem;
-            text-align: center;
-            font-size: 1.2rem;
-            font-weight: bold;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        main {
-            padding-bottom: 60px; /* beri ruang untuk footer */
-        }
-
-        footer {
-            background-color: #ffffff;
-            border-top: 1px solid #ddd;
-            padding: 0.5rem;
-            text-align: center;
-            font-size: 0.9rem;
-            color: #555;
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        /* Agar mobile lebih nyaman */
-        @media (max-width: 576px) {
-            header {
-                font-size: 1rem;
-                padding: 0.6rem;
-            }
-            footer {
-                font-size: 0.8rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
+          integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
 
     {{-- Stack style dari child --}}
     @stack('style')
-</head>
-<body>
 
-    {{-- Header --}}
-    {{-- <header>
-        @yield('header', 'Aplikasi Mobile')
-    </header> --}}
+    {{-- Tema Stock Opname: palette 222831 / 393E46 / 948979 / DFD0B8 --}}
+    <link rel="stylesheet" href="{{ asset('css/stockopname.css') }}">
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="so-app2">
+
+    {{-- Header: what this screen is, who is signed in, and the one way out --}}
+    @auth
+    <header class="so-mobile-bar">
+        <div class="so-mobile-title">
+            <strong>@yield('header', 'Stock Opname')</strong>
+            <span>Masuk sebagai {{ Auth::user()->name }}</span>
+        </div>
+        @yield('mobile-actions')
+    </header>
+    @endauth
 
     {{-- Main Content --}}
-    <main class="container-fluid">
+    <main class="so-mobile-main">
         @yield('main')
     </main>
 
     {{-- Footer --}}
-    <footer>
+    <footer class="so-mobile-footer">
         &copy;it_cgt - Semangat SOnya
     </footer>
 
@@ -85,5 +55,6 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     {{-- Stack script dari child --}}
     @stack('scripts')
+    <script src="{{ asset('js/so-ui.js') }}"></script>
 </body>
 </html>

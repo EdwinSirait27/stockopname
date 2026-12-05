@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no"
         name="viewport">
-    <title>@yield('title') &mdash; Stock Opname</title>
+    <title>@yield('title') | Stock Opname</title>
 
     <!-- General CSS Files -->
     <link rel="stylesheet"
@@ -77,7 +77,7 @@
 </body>
 </html> --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     
@@ -85,9 +85,9 @@
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#0d6efd">
+    <meta name="theme-color" content="#222831">
     
-    <title>@yield('title') &mdash; Stock Opname</title>
+    <title>@yield('title') | Stock Opname</title>
 
     <!-- General CSS Files -->
     <link rel="stylesheet" href="{{ asset('library/bootstrap/dist/css/bootstrap.min.css') }}">
@@ -102,6 +102,11 @@
     <!-- Template CSS -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('css/components.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+    <!-- Stock Opname theme: palette 222831 / 393E46 / 948979 / DFD0B8 -->
+    <link rel="stylesheet" href="{{ asset('css/stockopname.css') }}">
 
     @livewireStyles
 </head>
@@ -142,6 +147,7 @@
     <script src="{{ asset('js/stisla.js') }}"></script>
 
     @stack('scripts')
+    <script src="{{ asset('js/so-ui.js') }}"></script>
 
     <!-- Template JS File -->
     <script src="{{ asset('js/scripts.js') }}"></script>

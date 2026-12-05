@@ -1,8 +1,8 @@
 <footer class="main-footer">
     <div class="footer-left">
-        Copyright &copy; edw 
+        Copyright &copy; edw. Stock Opname, Mahendradata Jaya Mandiri.
     </div>
     <div class="footer-right">
-        v.1 
+        Versi 1
     </div>
 </footer>

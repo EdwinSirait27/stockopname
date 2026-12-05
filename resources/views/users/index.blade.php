@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'MJM')
+@section('title', 'Pengguna')
 @push('style')
     <style>
         .text-center {
@@ -11,9 +11,11 @@
     <div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Users</h1>
+                <h1>Pengguna
+                    <small>Siapa saja yang bisa masuk, perannya, dan lokasi yang mereka tangani. Penginput hanya melihat rak di lokasinya sendiri.</small></h1>
                 <div class="section-header-breadcrumb">
-                    <div class="breadcrumb-item active"><a href="/dashboard">Stock Opname</a></div>
+                    <div class="breadcrumb-item"><a href="/dashboard">Daftar opname</a></div>
+                    <div class="breadcrumb-item">Pengguna</div>
                 </div>
 
             </div>
@@ -22,22 +24,23 @@
                     <div class="col-12 col-md-12 col-lg-12">
                         <div class="card">
                             <div class="card-header">
-                                <h4>Users</h4>
+                                <h4><span class="fas fa-users" aria-hidden="true"></span> Semua pengguna</h4>
+                                <div class="card-header-action">
+                                    <a href="{{ route('auth-register.auth-register') }}" class="btn btn-primary"><i class="fas fa-user-plus" aria-hidden="true"></i> Tambah pengguna</a>
+                                </div>
 
                             </div>
                             @if (session('success'))
                                 <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center"
                                     role="alert">
                                     <div>{{ session('success') }}</div>
-                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-                                        data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+                                    <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                 </div>
                             @endif
                             @if (session('error'))
     <div class="alert alert-danger alert-dismissible fade show d-flex justify-content-between align-items-center" role="alert">
         <div>{{ session('error') }}</div>
-        <button type="button" class="btn btn-sm btn-light border-0 ms-2"
-            data-bs-dismiss="alert" aria-label="Close" style="font-weight: bold;">X</button>
+        <button type="button" class="btn btn-sm btn-light border-0 ms-2" data-bs-dismiss="alert" data-dismiss="alert" aria-label="Tutup pesan"><i class="fas fa-xmark" aria-hidden="true"></i></button>
     </div>
 @endif
 
@@ -47,17 +50,18 @@
 
 
                             <div class="card-body">
+                                <p class="so-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Geser tabel ke samping untuk melihat semua kolom.</p>
                                 <div class="table-responsive">
-                                    <table class="table-sm table" id="users-table">
+                                    <table class="table-sm table so-table-sticky-action" id="users-table">
                                         <thead>
                                             <tr>
                                                 <th scope="col">No</th>
-                                                <th scope="col" class="text-center">User ID</th>
+                                                <th scope="col" class="text-center">ID</th>
                                                 <th scope="col" class="text-center">Username</th>
-                                                <th scope="col" class="text-center">Name</th>
-                                                <th scope="col" class="text-center">Location Name</th>
-                                                <th scope="col" class="text-center">Roles</th>
-                                                <th scope="col" class="text-center">Action</th>
+                                                <th scope="col" class="text-center">Nama</th>
+                                                <th scope="col" class="text-center">Lokasi</th>
+                                                <th scope="col" class="text-center">Peran</th>
+                                                <th scope="col" class="text-center">Aksi</th>
 
                                             </tr>
                                         </thead>

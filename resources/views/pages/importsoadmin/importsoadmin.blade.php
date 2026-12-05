@@ -1,102 +1,23 @@
 @extends('layouts.app')
-@section('title', 'Import SO')
-@push('styles')
+@section('title', 'Import hasil opname')
+@push('style')
     <link rel="stylesheet" href="{{ asset('library/jqvmap/dist/jqvmap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('library/summernote/dist/summernote-bs4.min.css') }}">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <style>
-        .form-container {
-            max-width: 500px;
-            margin: 20px auto;
-            padding: 25px;
-            background-color: #f9f9f9;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .form-container h2 {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #333;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: #555;
-        }
-
-        .form-group input[type="file"] {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        .form-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .btn-secondary {
-            background-color: #6c757d;
-            color: white;
-        }
-        .btn-secondary:hover {
-            background-color: #5a6268;
-        }
-        .btn-primary {
-            background-color: #007bff;
-            color: white;
-        }
-        .btn-primary:hover {
-            background-color: #0056b3;
-        }
-
-        .form-actions button {
-            background-color: #007bff;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-
-        .form-actions button:hover {
-            background-color: #0056b3;
-        }
-    </style>
 @endpush
 
 {{-- Laravel Excel Failures --}}
 @section('main')<div class="main-content">
         <section class="section">
             <div class="section-header">
-                <h1>Import File SO : {{ $posopname->location->name }}</h1>
+                <h1>Import hasil opname dari Excel
+                    <small>Lokasi {{ $posopname->location->name }}, sub-lokasi {{ $posopname->ambildarisublocation->name }}. Unggah file hasil hitung untuk mengisi item opname ini sekaligus.</small></h1>
             </div>
-            <h4>Sub Location : {{ $posopname->ambildarisublocation->name }}</h4>
+            
             @if ($errors->any())
-                <div class="alert alert-danger">
-                    <strong>Import Gagal (Validasi Excel):</strong>
+                <div class="alert alert-danger" role="alert">
+                    <strong>Import gagal. Perbaiki baris berikut di file Excel lalu unggah lagi:</strong>
                     <ul>
                         @foreach ($errors->all() as $err)
                             <li>{{ $err }}</li>
@@ -110,20 +31,21 @@
                         enctype="multipart/form-data">
                         @csrf
                         <div class="form-group">
-                            <label for="file">Choose your File Excel:</label>
-                            <input type="file" name="file" id="file" required>
+                            <label for="file">File Excel (.xlsx)</label>
+                            <input type="file" name="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="file-help" required>
+                            <small id="file-help" class="form-text">Pakai format .xlsx dari template di bawah. File .csv bisa gagal dibaca.</small>
                         </div>
                         <div class="form-actions"
                             style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
                          
                             <a href="{{ route('pages.showdashboardadmin', ['opname_id' => $posopname->opname_id]) }}"
                                 class="btn btn-secondary">
-                                <i class="fas fa-arrow-left"></i> Back
+                                <i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke rak opname
                             </a>
 
 
                             <button id="create-btn" type="submit" class="btn btn-primary">
-                                <i class="fas fa-file-import"></i> Import
+                                <i class="fas fa-file-import" aria-hidden="true"></i> Import sekarang
                             </button>
                         </div>
 
@@ -131,26 +53,21 @@
                 </div>
             </div>
         </section>
-        <h4>List Template</h4>
-        <ul>
+        <div class="card mt-4">
+            <div class="card-header"><h4><span class="fas fa-file-excel" aria-hidden="true"></span> Template Excel</h4><p class="so-card-sub">Unduh template, isi kolomnya, lalu unggah lewat form di atas.</p></div>
+            <div class="card-body">
+        <ul class="so-file-list">
             @forelse($files as $file)
                 <li>
-                    {{ basename($file) }} -
-                    <a href="{{ route('importsoadmin.downloadsoadmin', ['filename' => basename($file)]) }}">
-                        Download
-                    </a>
+                    <span><i class=\"fas fa-file-excel\" aria-hidden=\"true\"></i> {{ basename($file) }}</span>
+                    <a href=\"{{ route('importsoadmin.downloadsoadmin', ['filename' => basename($file)]) }}\" class=\"btn btn-sm btn-secondary\"><i class=\"fas fa-download\" aria-hidden=\"true\"></i> Unduh</a>
                 </li>
             @empty
-                <li>There's no template here boy.</li>
+                <li><span>Belum ada template di server. Minta file template ke admin sistem.</span></li>
             @endforelse
         </ul>
 
-        <div class="alert alert-secondary mt-4" role="alert">
-            <span class="text-dark">
-                <strong>Important Note:</strong> <br>
-                - for the file use excel xlsx type, csv may not work.<br>
-                {{-- - for colom deductions, salary, take_home, and created_at just leave the value blank.<br> --}}
-            </span>
+            </div>
         </div>
     </div>
 @endsection
@@ -160,14 +77,12 @@
         document.getElementById('create-btn').addEventListener('click', function(e) {
             e.preventDefault(); // Mencegah pengiriman form langsung
             Swal.fire({
-                title: 'Are You Sure?',
-                text: "Make sure the data you entered is correct!",
+                title: 'Import file ini?',
+                text: @json('Isi file akan dimasukkan ke opname ' . $posopname->location->name . '. Pastikan file yang dipilih sudah benar.'),
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, Assign!',
-                cancelButtonText: 'Abort'
+                confirmButtonText: 'Ya, import',
+                cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
                     // Jika pengguna mengkonfirmasi, submit form
@@ -180,8 +95,8 @@
         <script>
             Swal.fire({
                 icon: 'success',
-                title: 'Success',
-                text: '{{ session('success') }}',
+                title: 'Import berhasil',
+                text: @json(session('success')),
             });
         </script>
     @endif
@@ -190,8 +105,8 @@
         <script>
             Swal.fire({
                 icon: 'error',
-                title: 'Error',
-                text: '{{ session('errorr') }}',
+                title: 'Import gagal',
+                text: @json(session('errorr')),
             });
         </script>
     @endif

@@ -1,143 +1,121 @@
 @extends('layouts.app2')
 
-@section('title', 'Scan Barcode')
-@push('style')
-    <style>
-        .text-center {
-            text-align: center;
-        }
-
-        #preview-container {
-            margin-bottom: 1rem;
-            display: none;
-            border: 1px solid #ddd;
-            padding: 1rem;
-            border-radius: 8px;
-            background-color: #f9f9f9;
-            max-width: 600px;
-        }
-
-        #preview-container h5 {
-            margin-bottom: 1rem;
-        }
-
-        .preview-row {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .preview-label {
-            font-weight: 600;
-            width: 120px;
-            color: #555;
-        }
-
-        .preview-value {
-            flex: 1;
-        }
-
-        #preview-qty {
-            width: 80px;
-        }
-
-        #btn-save {
-            padding: 0.4rem 1.2rem;
-        }
-    </style>
-@endpush
+@section('title', 'Hitung rak')
+@section('header')Rak {{ $posopnamesublocation->form_number }}@endsection
+@section('mobile-actions')
+    <a href="{{ route('dashboardpenginput', ['opname_id' => Auth::user()->location_id]) }}" aria-label="Kembali ke daftar rak">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> Rak lain
+    </a>
+@endsection
 @section('main')
     <div class="main-content">
         <section class="section">
-            <div class="section-header">
-                <h1>Rak {{ $posopnamesublocation->form_number }}</h1>
-                <small>Lokasi: {{ $posopnamesublocation->sublocation->location->name ?? '-' }}</small>
+            <div class="so-scan-head">
+                <h1>Hitung rak {{ $posopnamesublocation->form_number }}</h1>
+                <p class="so-lead">Scan barcode barang, isi jumlah fisiknya, lalu simpan. Ulangi sampai rak habis, kemudian tekan Minta cetak.</p>
             </div>
 
             <div class="section-body">
-                <div class="mb-3">
-                    <strong>Sub Lokasi:</strong> {{ $posopname->location->name ?? '-' }} <br>
-                    <strong>Tanggal:</strong> {{ $posopnamesublocation->date ?? '-' }}
-                </div>
+                <dl class="so-facts">
+                    <div>
+                        <dt>Lokasi</dt>
+                        <dd>{{ $posopnamesublocation->sublocation->location->name ?? '-' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Lokasi opname</dt>
+                        <dd>{{ $posopname->location->name ?? '-' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Tanggal</dt>
+                        <dd>{{ $posopnamesublocation->date ?? '-' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Status rak</dt>
+                        <dd id="rack-status" data-status="{{ $posopnamesublocation->status }}">{{ $posopnamesublocation->status ?? '-' }}</dd>
+                    </div>
+                </dl>
 
                 {{-- Form Scan --}}
-                <form id="scanForm" method="POST"
+                <form id="scanForm" class="so-scan-form" method="POST"
                     action="{{ route('posopname.scanBarcodePreview', $posopnamesublocation->opname_sub_location_id) }}">
                     @csrf
+                    <label for="barcode">Barcode barang</label>
                     <div class="input-group mb-3">
                         <input type="text" name="barcode" id="barcode" class="form-control"
-                            placeholder="Scan atau ketik barcode di sini..." autofocus autocomplete="off">
-                        <button class="btn btn-primary" type="submit">Preview</button>
+                            placeholder="Scan barcode" autofocus autocomplete="off" inputmode="text" enterkeyhint="search">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Cek barang</button>
                     </div>
                 </form>
 
-                <div id="preview-container" class="card p-3" style="display:none;">
-                    <h5>Preview Item</h5>
+                <div id="preview-container" style="display:none;" aria-live="polite">
+                    <h5>Barang ditemukan. Isi jumlah fisik lalu simpan.</h5>
                     <div class="preview-row">
                         <div class="preview-label">Barcode</div>
                         <div class="preview-value" id="preview-barcode"></div>
                     </div>
                     <div class="preview-row">
-                        <div class="preview-label">Nama Item</div>
+                        <div class="preview-label">Nama barang</div>
                         <div class="preview-value" id="preview-name"></div>
                     </div>
                     <div class="preview-row">
-                        <div class="preview-label">Warning</div>
+                        <div class="preview-label">Perhatian</div>
                         <div class="preview-value text-danger fw-bold" id="preview-warning"></div>
                     </div>
                     <div class="preview-row">
-                        <div class="preview-label">Qty</div>
-                        <input type="number" id="preview-qty" min="0" autofocus autocomplete="off" class="form-control"
-                            style="max-width: 80px;">
+                        <label class="preview-label" for="preview-qty">Jumlah fisik</label>
+                        <input type="number" id="preview-qty" min="0" step="any" autofocus autocomplete="off" class="form-control" inputmode="decimal">
                     </div>
-                    <button id="btn-save" class="btn btn-success">Save</button>
+                    <button id="btn-save" type="button" class="btn btn-primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Simpan jumlah</button>
                 </div>
-                <div class="table-responsive mt-4">
-                    <table id="itemsTable" class="table table-bordered table-striped">
+                <h2 class="so-section-title">Barang yang sudah dihitung di rak ini</h2>
+                <div class="table-responsive mt-2">
+                    <table id="itemsTable" class="table">
                         <thead>
                             <tr>
-                                <th style="width: 50px;">Action</th>
-                               
-                                <th style="width: 80px;">Barcode</th>
-                                <th style="width: 150px;">Nama Item</th>
-                                <th style="width: 80px;">Qty</th>
+                                <th>Aksi</th>
+
+                                <th>Barcode</th>
+                                <th>Nama barang</th>
+                                <th>Jumlah</th>
                             </tr>
                         </thead>
                     </table>
                 </div>
                  <form action="{{ route('posopnamesublocation.reqPrint', $posopnamesublocation->opname_sub_location_id) }}"
       method="POST"
-      onsubmit="return confirm('Ubah status menjadi REQ PRINT?')">
+      class="so-actions"
+      onsubmit="return confirm('Kirim permintaan cetak untuk rak {{ $posopnamesublocation->form_number }}? Status rak berubah menjadi Minta cetak, lalu admin bisa mencetak lembarnya.')">
     @csrf
     <button type="submit" class="btn btn-warning">
-        Request Print
+        <i class="fas fa-print" aria-hidden="true"></i> Selesai, minta cetak
     </button>
+    <span class="so-lead">Tekan setelah semua barang di rak ini sudah dihitung.</span>
 </form>
             </div>
         </section>
     </div>
-    <div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true">
         <div class="modal-dialog">
             <form id="editForm">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Edit Item</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <h5 class="modal-title" id="editModalTitle">Ubah jumlah barang</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
                     <div class="modal-body">
                         <input type="hidden" id="edit_id" name="opname_item_id">
                         <div class="mb-3">
-                            <label>Nama Item</label>
+                            <label for="edit_nama">Nama barang</label>
                             <input type="text" id="edit_nama" class="form-control" readonly>
                         </div>
                         <div class="mb-3">
-                            <label>Qty</label>
-                            <input type="number" id="edit_qty" name="qty_real" class="form-control" min="0">
+                            <label for="edit_qty">Jumlah fisik</label>
+                            <input type="number" id="edit_qty" name="qty_real" class="form-control" min="0" step="any" inputmode="decimal">
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary">Simpan</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan perubahan</button>
                     </div>
                 </div>
             </form>
@@ -208,13 +186,13 @@
                             scannedItem = res.responseJSON.data;
                             $('#preview-barcode').text(scannedItem.barcode);
                             $('#preview-name').text(scannedItem.name);
-                            $('#preview-warning').text('⚠ ' + res.responseJSON.message);
+                            $('#preview-warning').text(res.responseJSON.message);
                             $('#preview-qty').val(1);
                             $('#preview-container').show();
                             $('#barcode').val('').focus();
                         },
                         404: function(res) {
-                            alert(res.responseJSON.message);
+                            SO.notify(res.responseJSON.message, 'error');
                             $('#preview-container').hide();
                             $('#barcode').val('').focus();
                         }
@@ -225,14 +203,15 @@
             // Save button
             $('#btn-save').on('click', function() {
                 if (!scannedItem) {
-                    alert('Tidak ada item untuk disimpan');
+                    SO.notify('Scan barang dulu sebelum menyimpan.', 'error');
                     return;
                 }
 
 
                 let qty = parseFloat($('#preview-qty').val()); // bisa decimal
                 if (isNaN(qty) || qty < 0.000) {
-                    alert('Qty harus minimal 0.000');
+                    SO.notify('Jumlah fisik harus angka 0 atau lebih.', 'error');
+                    $('#preview-qty').focus();
                     return;
                 }
 
@@ -246,7 +225,7 @@
                         _token: $('input[name="_token"]').val()
                     },
                     success: function(res) {
-                        alert(res.message);
+                        SO.notify(res.message, 'success');
                         $('#preview-container').hide();
                         scannedItem = null;
                         table.ajax.reload();
@@ -254,10 +233,16 @@
                     },
                     error: function(xhr) {
                         console.error(xhr.responseJSON);
-                        alert(xhr.responseJSON?.message || 'Gagal menyimpan item');
+                        SO.notify(xhr.responseJSON?.message || 'Jumlah belum tersimpan. Periksa koneksi lalu coba lagi.', 'error');
                     }
                 });
             });
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var rackStatus = document.getElementById('rack-status');
+            if (rackStatus && window.SO) rackStatus.innerHTML = SO.statusBadge(rackStatus.dataset.status);
         });
     </script>
     <script>
@@ -278,7 +263,7 @@
                     $('#editModal').modal('show');
                 },
                 error: function() {
-                    alert('Gagal mengambil data item');
+                    SO.notify('Data barang gagal dimuat. Coba lagi.', 'error');
                 }
             });
         }
@@ -295,12 +280,12 @@
                     _token: '{{ csrf_token() }}'
                 },
                 success: function(res) {
-                    alert(res.message);
+                    SO.notify(res.message, 'success');
                     $('#editModal').modal('hide');
-                    location.reload();
+                    setTimeout(function() { location.reload(); }, 900);
                 },
                 error: function(xhr) {
-                    alert('Gagal memperbarui data');
+                    SO.notify('Perubahan belum tersimpan. Coba lagi.', 'error');
                 }
             });
 

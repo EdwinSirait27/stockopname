@@ -22,8 +22,8 @@ class ButtonsController extends Controller
             ->map(function ($button) {
                 $button->id_hashed = substr(hash('sha256', $button->id . env('APP_KEY')), 0, 8);
                 $button->action = '
-                <a href="' . route('buttons.edit', $button->id_hashed) . '" class="mx-3" data-bs-toggle="tooltip" data-bs-original-title="Edit button" title="Edit Button: ' . e($button->url) . '">
-                    <i class="fas fa-user-edit text-secondary"></i>
+                <a href="' . route('buttons.edit', $button->id_hashed) . '" class="btn btn-sm btn-outline-secondary" aria-label="Ubah jadwal ' . e($button->url) . '">
+                    <i class="fas fa-pen" aria-hidden="true"></i> Ubah jadwal
                 </a>
             ';
                 return $button;

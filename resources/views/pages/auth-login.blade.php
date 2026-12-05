@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Login')
+@section('title', 'Masuk')
 
 @push('style')
     <!-- CSS Libraries -->
@@ -10,21 +10,22 @@
 @section('main')
     <div class="card card-primary">
         <div class="card-header">
-            <h4>Login</h4>
+            <h4>Masuk ke Stock Opname</h4>
+            <p class="so-card-sub">Pakai username dan password dari admin. Setelah masuk, Anda langsung dibawa ke halaman sesuai peran Anda.</p>
         </div>
         @if ($errors->has('throttle'))
-            <div class="alert alert-danger">
+            <div class="alert alert-danger" role="alert">
                 {{ $errors->first('throttle') }}
             </div>
         @endif
         @if(session('error'))
-    <div class="alert alert-danger">
+    <div class="alert alert-danger" role="alert">
         {{ session('error') }}
     </div>
 @endif
 
         @if ($errors->any())
-            <div class="alert alert-danger">
+            <div class="alert alert-danger" role="alert">
                 <ul>
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -39,10 +40,11 @@
 
                 <div class="form-group">
                     <label for="username">Username</label>
-                    <input id="username" type="text" class="form-control" name="username" placeholder="insert your username"
+                    <input id="username" type="text" class="form-control" name="username" placeholder="Username Anda"
+                        value="{{ old('username') }}" autocomplete="username" autocapitalize="none" spellcheck="false"
                         tabindex="1" required autofocus>
                     <div class="invalid-feedback">
-                        Please fill in your username
+                        Username wajib diisi.
                     </div>
                 </div>
                 <div class="form-group">
@@ -50,16 +52,16 @@
                         <label for="password" class="control-label">Password</label>
                     </div>
                     <div class="input-group">
-                        <input id="password" type="password" placeholder="insert your password" class="form-control"
-                            name="password" tabindex="2" required>
+                        <input id="password" type="password" placeholder="Password Anda" class="form-control"
+                            name="password" autocomplete="current-password" tabindex="2" required>
                         <div class="input-group-append">
-                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
-                                <i class="fa fa-eye" id="eyeIcon"></i>
+                            <button class="btn btn-outline-secondary btn-icon" type="button" id="togglePassword" aria-label="Tampilkan atau sembunyikan password">
+                                <i class="fa fa-eye" id="eyeIcon" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
                     <div class="invalid-feedback">
-                        please fill in your password
+                        Password wajib diisi.
                     </div>
                 </div>
 
@@ -85,8 +87,8 @@
                 </div>
 
                 <div class="form-group">
-                    <button type="submit" class="btn btn-success btn-lg btn-block" tabindex="4">
-                        Login
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" tabindex="4">
+                        <i class="fas fa-right-to-bracket" aria-hidden="true"></i> Masuk
                     </button>
                 </div>
             </form>
